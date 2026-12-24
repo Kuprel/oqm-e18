@@ -1,0 +1,7 @@
+/drafts/
+/lean/compile.sh
+/lean/build/
+/lean/.lake/
+__pycache__/
+.DS_Store
+*.log

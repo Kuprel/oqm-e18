@@ -1,0 +1,23 @@
+# Output of lean/build.sh on a fresh copy of lean/ (Lean 4.33.0, Mathlib v4.33.0 at db584cd6),
+# 2026-12-24. Every module compiled with warnings as errors; then Audit.lean ran.
+E18.Defs: ok
+E18.Info: ok
+E18.Bsc: ok
+E18.Fano: ok
+E18.Cont: ok
+E18.Source: ok
+E18.Single: ok
+E18.Tensor: ok
+E18.Model: ok
+E18.Protocol: ok
+E18.Bridge: ok
+E18.Main: ok
+'E18.boundInformation_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.no_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.not_explainedByEve' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.tensorize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.lessNoisy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.condIndep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.cmi_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.fano' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.condEnt_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
