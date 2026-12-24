@@ -1,4 +1,9 @@
-import E18.Main
+module
+
+public import E18.Main
+
+
+@[expose] public section
 
 #print axioms E18.boundInformation_holds
 #print axioms E18.no_key

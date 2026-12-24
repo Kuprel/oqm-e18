@@ -1,0 +1,146 @@
+version: "v0.4"
+
+project:
+  name: "Bipartite bound information exists (Pauwels, Gisin and Renner)"
+  description: >-
+    There is a joint distribution of three finite random variables X, Y, Z (Alice's, Bob's and Eve's
+    symbols) from which no public discussion between Alice and Bob distils a secret key at a
+    positive rate, although no channel applied to Z makes X and Y conditionally independent, so
+    that making the distribution costs secret key. This answers the question of Gisin and Wolf
+    (2000), the classical analogue of bound entanglement, catalogued as Vienna problem 47 and as
+    Open Quantum Problems entry E18. The Lean proof formalizes Theorem 1 of Pauwels, Gisin and
+    Renner (2026) for the distribution of their Table I: secrecy is converted to conditional
+    entropy by a continuity bound, Eve's erasure channel is shown to be less noisy than an
+    auxiliary binary symmetric channel through its strong data-processing constant 9/25 < 1/2 and
+    a hybrid argument, public discussion keeps the keys independent given the auxiliary symbols,
+    and Fano's inequality bounds the key length. The impossibility for Eve is an elementary
+    determinant argument.
+  authors:
+    - "Brett Kuprel"
+  responsible_maintainers:
+    - "Brett Kuprel"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Bipartite Bound Information Exists"
+    authors:
+      - "Jef Pauwels"
+      - "Nicolas Gisin"
+      - "Renato Renner"
+    id: "arXiv:2607.25838"
+    type: "paper"
+    location: "version 2 (8 September 2026), Theorem 1 and Table I"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The distribution, the auxiliary bit J and the strategy of the proof are theirs. The paper
+      compares key rates through the less-noisy relation and tensorizes it with Csiszár's sum
+      identity; here the comparison is applied inside the protocol, to the key and the public
+      record, and tensorized by a hybrid argument. Maurer's bound S(X; Y || J) <= I(X; Y | J) = 0
+      becomes a rectangle argument. A continuity step converts the distance-based secrecy of the
+      Lean definition, as Appendix A of the paper mentions. The steps of the paper's own proof that
+      the formalization replaces were not checked.
+  - title: "Linking Classical and Quantum Key Agreement: Is There \"Bound Information\"?"
+    authors:
+      - "Nicolas Gisin"
+      - "Stefan Wolf"
+    id: "arXiv:quant-ph/0005042"
+    type: "paper"
+    location: "Advances in Cryptology, CRYPTO 2000, LNCS 1880, 482-500"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Asks whether bound information exists, by analogy with bound entanglement."
+  - title: "E18: bipartite bound information (Vienna problem 47)"
+    authors:
+      - "Open Quantum Problems"
+    id: "https://openquantumproblems.com/p/E18"
+    type: "web discussion"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "The catalogue entry, which lists the paper of Pauwels, Gisin and Renner as a claimed solution."
+
+related_formalizations: []
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.IT"
+    - "cs.CR"
+  msc2020:
+    - "94A60"
+    - "94A15"
+    - "94A17"
+
+status:
+  scope: >-
+    The selected theorem is E18.boundInformation_holds : boundInformation. The definitions in
+    Challenge.lean model a public discussion as alternating turns for a fixed number of rounds,
+    with all messages from one finite alphabet and private randomness uniform on a finite set,
+    and model secrecy by the distance-based (composable) criterion: no test on Alice's key, the
+    record and Eve's symbols distinguishes it from a uniform independent key with advantage more
+    than epsilon. Every finite protocol with rational probabilities fits this model after padding;
+    protocols with irrational coin biases reduce to it by an approximation argument, which is not
+    formalized. The cost side is stated as: no channel from Eve's symbol to a finite alphabet makes
+    X and Y conditionally independent, which for finite alphabets is equivalent to positive
+    intrinsic information.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  main_results:
+    - declaration: "E18.boundInformation_holds"
+      file: "E18/Main.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "lean/comparator.json"
+  gaps: >-
+    The reduction of protocols with irrational coin biases to the finite uniform-coin model is not
+    formalized. The equivalence of the cost condition with positive intrinsic information and with
+    positive information of formation is stated in the docstring but not formalized. No human has
+    read the Lean code or the statement.
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "claude-opus-5-5"
+      framework: "Claude Code"
+      tool_setup: >-
+        Claude Code (Anthropic) wrote the Lean statement in the submitter's library (before the
+        proof), the Lean proof, the README and this metadata under the direction of Brett Kuprel,
+        in December 2026: modules written by agents in parallel against fixed statements, a check
+        that no statement changed, and a port from Lean 4.33.0 to Lean 4.37.1 with the module
+        system. Brett Kuprel chose the problem and is the human author and maintainer.
+  spend_usd: "not available"
+  notes: >-
+    AI assistance was material: the Lean proof was written by Claude. The mathematics is credited
+    to Pauwels, Gisin and Renner.
+
+fidelity:
+  divergences: >-
+    The model of discussion and the secrecy criterion are those described under status.scope;
+    they are the submitter's library's formulation, not the paper's. The paper works with general
+    protocols and strong secrecy; by Pinsker's inequality a key with strong secrecy meets the
+    distance-based criterion.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Checks by AI agents only: builds with warnings as errors, axiom checks, and a comparison of
+    every module statement with its fixed stub. No human review is claimed.
+
+alignment:
+  namespace: "E18"
+  statements:
+    - source: >-
+        There is a distribution P(x, y, z) with zero secret-key rate whose correlations between X
+        and Y cannot be explained by any processing of Z (Pauwels, Gisin and Renner, Theorem 1).
+      lean: "E18.boundInformation_holds"
+      module: "Solution"
+      status: "proved"

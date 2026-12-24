@@ -1,5 +1,7 @@
-import E18.Model
-import E18.Cont
+module
+
+public import E18.Model
+public import E18.Cont
 
 /-!
 # From `Discussion.mean` to the probability space
@@ -13,8 +15,7 @@ secrecy condition, applied to the test "the joint weight exceeds the uniform one
 
 open Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {n L : ℕ}

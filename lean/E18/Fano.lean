@@ -1,4 +1,6 @@
-import E18.Info
+module
+
+public import E18.Info
 
 /-!
 # Fano's inequality
@@ -12,8 +14,7 @@ other `L − 1` points).
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {Ω : Type*} [Fintype Ω]
@@ -40,9 +41,9 @@ theorem fano (μ : FinProb Ω) {L : ℕ} (X Y : Ω → Fin L) {ε : ℝ}
     intro a b
     rw [hc]
     by_cases hab : a = b
-    · rw [if_pos hab]
+    · rw [ite_eq_left hab]
       norm_num
-    · rw [if_neg hab]
+    · rw [ite_eq_right hab]
       exact one_div_pos.2 (mul_pos two_pos hL)
   have hcsum : ∀ b, ∑ a, c a b ≤ 1 := by
     intro b
@@ -51,9 +52,9 @@ theorem fano (μ : FinProb Ω) {L : ℕ} (X Y : Ω → Fin L) {ε : ℝ}
       intro a
       rw [hc]
       by_cases hab : a = b
-      · rw [if_pos hab, if_pos hab]
+      · rw [ite_eq_left hab, ite_eq_left hab]
         linarith
-      · rw [if_neg hab, if_neg hab]
+      · rw [ite_eq_right hab, ite_eq_right hab]
         linarith
     have e : (L : ℝ) * (1 / (2 * (L : ℝ))) = 1 / 2 := by
       have e1 : (L : ℝ) * (1 / (2 * (L : ℝ))) = L / L * (1 / 2) := by ring
@@ -61,7 +62,7 @@ theorem fano (μ : FinProb Ω) {L : ℕ} (X Y : Ω → Fin L) {ε : ℝ}
     calc ∑ a, c a b ≤ ∑ a, ((if a = b then 1 / 2 else 0) + 1 / (2 * (L : ℝ))) :=
           Finset.sum_le_sum (fun a _ => h1 a)
       _ = 1 := by
-          rw [Finset.sum_add_distrib, Finset.sum_ite_eq', if_pos (Finset.mem_univ b),
+          rw [Finset.sum_add_distrib, Finset.sum_ite_eq', ite_eq_left (Finset.mem_univ b),
             Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, e]
           norm_num
   -- Gibbs' inequality for `(X, Y)` against `r (a, b) = p(b) c(a, b)`.
@@ -110,9 +111,9 @@ theorem fano (μ : FinProb Ω) {L : ℕ} (X Y : Ω → Fin L) {ε : ℝ}
     intro ω
     rw [hc]
     by_cases hxy : X ω = Y ω
-    · rw [if_pos hxy, if_pos hxy, one_div, Real.log_inv]
+    · rw [ite_eq_left hxy, ite_eq_left hxy, one_div, Real.log_inv]
       ring
-    · rw [if_neg hxy, if_neg hxy, one_div, Real.log_inv, Real.log_mul two_ne_zero hL0]
+    · rw [ite_eq_right hxy, ite_eq_right hxy, one_div, Real.log_inv, Real.log_mul two_ne_zero hL0]
       ring
   have hS : ∑ ω, μ.w ω * log (r (X ω, Y ω)) =
       ∑ ω, μ.w ω * log (law μ Y (Y ω)) + ∑ ω, μ.w ω * log (c (X ω) (Y ω)) := by

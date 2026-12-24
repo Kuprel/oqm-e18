@@ -1,6 +1,8 @@
-import E18.Info
-import E18.Source
-import E18.Bsc
+module
+
+public import E18.Info
+public import E18.Source
+public import E18.Bsc
 
 /-!
 # The erasure channel is less noisy than the symmetric channel
@@ -19,8 +21,7 @@ Proof, for each value of `C` (`condEnt_eq_sum` turns `cmi` into a mean over `C`)
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {Ω : Type*} [Fintype Ω] {α γ : Type*} [DecidableEq α] [DecidableEq γ]
@@ -57,7 +58,7 @@ theorem sum_law_out {κ τ β : Type*} [DecidableEq κ] [DecidableEq τ] [Decida
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun ω _ => ?_
   simp only [h ω, ite_and]
-  rw [Finset.sum_ite_eq, if_pos (hS ω)]
+  rw [Finset.sum_ite_eq, ite_eq_left (hS ω)]
 
 theorem law_two {β : Type*} [DecidableEq β] (μ : FinProb Ω) (L : Ω → Fin 2) (Y : Ω → β)
     (y : β) :

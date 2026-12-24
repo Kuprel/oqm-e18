@@ -1,5 +1,7 @@
-import E18.Defs
-import E18.Tensor
+module
+
+public import E18.Defs
+public import E18.Tensor
 
 /-!
 # The probability space of one discussion
@@ -12,8 +14,7 @@ the latent bits and `Jⁿ` gives back the weights of `Discussion.mean` for `Pv` 
 
 open Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {n L : ℕ}

@@ -1,4 +1,6 @@
-import E18.Info
+module
+
+public import E18.Info
 
 /-!
 # A key close to uniform has nearly full conditional entropy
@@ -16,8 +18,7 @@ every entry of `m/(1 − δ)` is at most `1/(L(1 − δ))`. Average over `e` (`c
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {Ω : Type*} [Fintype Ω] {β : Type*} [DecidableEq β]
@@ -176,10 +177,11 @@ theorem sum_law_fst (μ : FinProb Ω) {L : ℕ} (K : Ω → Fin L) (E : Ω → �
   refine Finset.sum_congr rfl fun ω _ => ?_
   rw [Finset.sum_eq_single (K ω)]
   · by_cases hE : E ω = e
-    · rw [if_pos hE, if_pos (show (K ω, E ω) = (K ω, e) by rw [hE])]
-    · rw [if_neg hE, if_neg (show (K ω, E ω) ≠ (K ω, e) from fun h => hE (congrArg Prod.snd h))]
+    · rw [ite_eq_left hE, ite_eq_left (show (K ω, E ω) = (K ω, e) by rw [hE])]
+    · rw [ite_eq_right hE,
+        ite_eq_right (show (K ω, E ω) ≠ (K ω, e) from fun h => hE (congrArg Prod.snd h))]
   · intro k _ hk
-    exact if_neg fun h => hk (congrArg Prod.fst h).symm
+    exact ite_eq_right fun h => hk (congrArg Prod.fst h).symm
   · intro h
     exact absurd (Finset.mem_univ _) h
 

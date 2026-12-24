@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The binary symmetric channel with crossover 1/5 contracts information by 9/25
@@ -13,8 +15,7 @@ information.
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 namespace BscAux

@@ -1,6 +1,8 @@
-import E18.Bridge
-import E18.Protocol
-import E18.Fano
+module
+
+public import E18.Bridge
+public import E18.Protocol
+public import E18.Fano
 
 /-!
 # Bound information exists (Vienna problem 47)
@@ -20,8 +22,7 @@ So `(3/4) log L ≤ 2 log 2`, which fails once `⌊r n⌋ ≥ 3`.
 
 open Real Filter
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 /-- `Pv` gives no positive secret-key rate. -/

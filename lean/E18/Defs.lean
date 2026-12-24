@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The statement of Vienna problem 47 (bound information)
@@ -10,8 +12,7 @@ library: `blockDim` from the shared definitions, and `Discussion`, `Discussion.r
 
 open Filter
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 /-- The dimension of `⌊r n⌋` qubits. -/

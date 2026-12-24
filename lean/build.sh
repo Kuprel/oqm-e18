@@ -1,19 +1,33 @@
 #!/bin/bash
-# Build this package with plain lean against a prebuilt Mathlib v4.33.0, without lake, then print the
-# axioms of the main theorems. Defaults are the paths on conductor; override LEAN, PKG or EXTRA.
-#   LEAN   the lean 4.33.0 binary
+# Build this package with plain lean against a prebuilt Mathlib v4.37.1, without lake.
+# Then print the axioms of the main theorems and replay every module in the kernel (leanchecker).
+# The defaults are paths on the machine where the proof was checked; override LEAN, PKG or EXTRA.
+#   LEAN   the lean 4.37.1 binary (leanchecker is taken from the same directory)
 #   PKG    a directory whose subdirectories are built lake packages (mathlib, batteries, ...)
 #   EXTRA  extra LEAN_PATH entries, each ending in ':'
 set -eu
 cd "$(dirname "$0")"
-LEAN=${LEAN:-$HOME/orchestra.6TceeNbfHyDT/lean-4.33.0-linux/bin/lean}
-PKG=${PKG:-$HOME/.cache/oqm-lean/packages}
+LEAN=${LEAN:-$HOME/.cache/oqm-lean/toolchains/lean-4.37.1-linux/bin/lean}
+PKG=${PKG:-$HOME/.cache/oqm-lean/v4.37.1/.lake/packages}
 EXTRA=${EXTRA:-}
 export LEAN_PATH=$PWD/build:${EXTRA}$(ls -d "$PKG"/*/.lake/build/lib/lean | tr '\n' ':')
-for M in E18.Defs E18.Info E18.Bsc E18.Fano E18.Cont E18.Source E18.Single E18.Tensor E18.Model E18.Protocol E18.Bridge E18.Main; do
+# All modules, in dependency order.
+MODS="E18.Defs E18.Info E18.Bsc E18.Fano E18.Cont E18.Source E18.Single E18.Tensor E18.Model
+  E18.Protocol E18.Bridge E18.Main Challenge Solution"
+# Challenge.lean states the theorem with `sorry` on purpose, so its one warning
+# ("declaration uses `sorry`") is not an error. Every other module must have no warning.
+for M in $MODS; do
   F=${M//.//}
+  WAE=true; [ "$M" = Challenge ] && WAE=false
   mkdir -p "build/$(dirname "$F")"
-  nice -n 19 "$LEAN" -j1 -DautoImplicit=false -DwarningAsError=true -o "build/$F.olean" -i "build/$F.ilean" "$F.lean"
+  nice -n 19 "$LEAN" -j1 -DautoImplicit=false -DwarningAsError=$WAE \
+    -o "build/$F.olean" -i "build/$F.ilean" "$F.lean"
   echo "$M: ok"
 done
 nice -n 19 "$LEAN" -j1 E18/Audit.lean
+# Replay each module in the kernel, one module per run. leanchecker looks for a program named lean
+# on the PATH.
+for M in $MODS; do
+  PATH=$(dirname "$LEAN"):$PATH nice -n 19 "$(dirname "$LEAN")/leanchecker" "$M"
+done
+echo "leanchecker: ok"

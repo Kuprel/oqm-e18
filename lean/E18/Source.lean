@@ -1,4 +1,6 @@
-import E18.Defs
+module
+
+public import E18.Defs
 
 /-!
 # The distribution of Pauwels, Gisin and Renner
@@ -16,8 +18,7 @@ the rank-one matrix `αJ j ⊗ βJ j`.
 
 open Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 /-- Table I of Pauwels–Gisin–Renner, in units of 1/36; Eve's erasure symbol is `2`. -/

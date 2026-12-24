@@ -1,4 +1,6 @@
-import E18.Model
+module
+
+public import E18.Model
 
 /-!
 # Given the auxiliary symbols and the record, the two keys are independent
@@ -14,8 +16,7 @@ factorizes as in `cmi_eq_zero_of_factor`.
 
 open Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {n L : ℕ}
@@ -143,7 +144,7 @@ theorem rect (D : Discussion 2 2 n L) (s t : Fin n → Fin 2) (i : Fin D.coinsA)
       · have hne : ¬ ((if Even k then D.sayA s i (D.record s t i j k)
             else D.sayB t j (D.record s t i j k)) :: D.record s t i j k = m :: h) :=
           fun hc => hR (List.cons.inj hc).2
-        rw [if_neg hne, if_neg hR, zero_mul]
+        rw [ite_eq_right hne, ite_eq_right hR, zero_mul]
 
 theorem w_eq (D : Discussion 2 2 n L) (s t l : Fin n → Fin 2) (i : Fin D.coinsA)
     (j : Fin D.coinsB) (z : Fin n → Fin 3) (js : Fin n → Fin 2) :
@@ -212,7 +213,7 @@ theorem inner_eq (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)
           (a, b, (js, h))) :=
         fun hc => hr (congrArg
           (fun q : Fin L × Fin L × (Fin n → Fin 2) × List (Fin D.size) => q.2.2.2) hc)
-      rw [if_neg hne, if_neg hr]
+      rw [ite_eq_right hne, ite_eq_right hr]
       ring
   rw [Finset.sum_congr rfl (fun p _ => hpt p), ← Finset.mul_sum, sum_snd_eq]
   simp only [w_eq]

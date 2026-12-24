@@ -1,4 +1,6 @@
-import E18.Single
+module
+
+public import E18.Single
 
 /-!
 # Less noisy for n independent uses, given a variable of the source
@@ -16,8 +18,7 @@ pair `(Z_i, J_i)` is produced from `ℓ i` independently of everything else, whi
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 variable {Ω₀ : Type*} [Fintype Ω₀]
@@ -112,7 +113,7 @@ theorem sum_ite_coord {X : Type*} [Fintype X] [DecidableEq X] {n : ℕ} (k : Fin
     calc ∑ u, h u * ∏ r, p r (u r)
         = ∑ u, ∑ y, if u k = y then p k y * (h u * ∏ r ∈ univ.erase k, p r (u r)) else 0 := by
           refine Finset.sum_congr rfl fun u _ => ?_
-          rw [Finset.sum_ite_eq, if_pos (mem_univ _), hprod]
+          rw [Finset.sum_ite_eq, ite_eq_left (mem_univ _), hprod]
           ring
       _ = ∑ y, ∑ u, if u k = y then p k y * (h u * ∏ r ∈ univ.erase k, p r (u r)) else 0 :=
           Finset.sum_comm

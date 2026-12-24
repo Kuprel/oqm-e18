@@ -1,7 +1,8 @@
 # E18 · Vienna 47: bipartite bound information exists, proved in Lean
 
-**Status: proved in Lean 4.33.0 with Mathlib v4.33.0.** The package has 13 modules and about 2,600
-lines, with no `sorry`, no added axiom and no `native_decide`. [Audit.lean](lean/E18/Audit.lean)
+**Status: proved in Lean 4.37.1 with Mathlib v4.37.1, with Lean's module system.** The package has
+15 modules and about 2,700 lines, with no added axiom, no `native_decide` and no `sorry` outside the
+statement file [Challenge.lean](lean/Challenge.lean). [Audit.lean](lean/E18/Audit.lean)
 prints only `propext`, `Classical.choice` and `Quot.sound` for `boundInformation_holds` and for the
 eight theorems it rests on. The answer itself is not new: it is the theorem of Pauwels, Gisin and
 Renner (2026). What is new here is the machine-checked proof, with some steps done differently.
@@ -105,28 +106,41 @@ conditional mutual information, with Gibbs' inequality and strong subadditivity.
 | [Protocol](lean/E18/Protocol.lean) | keys independent given `Jⁿ` and the record |
 | [Bridge](lean/E18/Bridge.lean) | from `Discussion.mean` to the probability space |
 | [Main](lean/E18/Main.lean) | `no_key`, `boundInformation_holds` |
+| [Challenge](lean/Challenge.lean) | the definitions of Defs and the theorem, with `sorry` |
+| [Solution](lean/Solution.lean) | imports Main, which proves the theorem |
+| [Audit](lean/E18/Audit.lean) | prints the axioms of the main theorems |
 
 ## Build
 
-With Lean 4.33.0 (via [elan](https://github.com/leanprover/elan); `lean/lean-toolchain` selects it),
+With Lean 4.37.1 (via [elan](https://github.com/leanprover/elan); `lean/lean-toolchain` selects it),
 run in `lean/`:
 
 ```sh
 lake exe cache get
 lake build
+lake comparator
 ```
 
-`lake-manifest.json` pins Mathlib at tag v4.33.0 (commit `db584cd6`). `lake build` builds every
+`lake-manifest.json` pins Mathlib at tag v4.37.1 (commit `58f6e1ab`). `lake build` builds every
 module, `Audit` included, and Audit.lean prints the axioms of the main theorem and of the eight
-theorems it rests on. The output of a fresh build is recorded in
-[output/audit.txt](output/audit.txt).
+theorems it rests on. `lake comparator`, configured by [lean/comparator.json](lean/comparator.json),
+checks that the theorem of [Challenge.lean](lean/Challenge.lean), which imports only Mathlib, is
+proved with the same statement and the same definitions by the package, using only the standard
+axioms; `lake comparator --paranoid` also runs the other kernels shipped with Lean. The output of a
+fresh build is recorded in [output/audit.txt](output/audit.txt).
 
 Without lake, `lean/build.sh` builds the package with plain `lean` against a prebuilt Mathlib
-v4.33.0, with warnings counted as errors; set `LEAN` to a Lean 4.33.0 binary and `PKG` to a
-directory of built lake packages. Its default paths are those of the author's build machine.
+v4.37.1, with warnings counted as errors (except the intended `sorry` of Challenge.lean), and then
+replays each module in the kernel with `leanchecker`; set `LEAN` to a Lean 4.37.1 binary and `PKG`
+to a directory of built lake packages. Its default paths are those of the author's build machine.
 
 The modules were written by agents in parallel against fixed statements. Afterwards each statement
-was compared with its stub, and none had changed.
+was compared with its stub, and none had changed. The proof was first written for Lean 4.33.0 and
+then ported to Lean 4.37.1 and the module system; the port changed no statement.
+
+The `lean/` directory follows the layout of the [Palomar](https://palomar-registry.org) registry:
+Challenge.lean, Solution.lean, comparator.json and [formalization.yaml](lean/formalization.yaml),
+which records the sources, the authorship and the AI use.
 
 ## Credits
 
@@ -134,3 +148,7 @@ The distribution and the strategy of the proof are due to Pauwels, Gisin and Ren
 due to Gisin and Wolf (2000), building on Maurer's secret-key agreement by public discussion (1993)
 and on intrinsic information (Maurer and Wolf, 1999). The strong data-processing inequality goes
 back to Ahlswede and Gács (1976), and less noisy channels to Körner and Marton (1977).
+
+## License
+
+[Apache License 2.0](LICENSE).

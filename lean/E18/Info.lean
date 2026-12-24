@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Shannon entropy on a finite probability space
@@ -15,8 +17,7 @@ pointwise form `ent_eq_pointwise`: `H(X)` is the mean of `−log p(X)`. The main
 
 open Real Finset
 
-noncomputable section
-
+@[expose] public noncomputable section
 namespace E18
 
 /-- A finite probability space. -/
@@ -49,9 +50,9 @@ namespace InfoAux
 theorem ite_w_nonneg (μ : FinProb Ω) (p : Prop) [Decidable p] (ω : Ω) :
     0 ≤ if p then μ.w ω else 0 := by
   by_cases hp : p
-  · rw [if_pos hp]
+  · rw [ite_eq_left hp]
     exact μ.nonneg ω
-  · exact le_of_eq (if_neg hp).symm
+  · exact le_of_eq (ite_eq_right hp).symm
 
 /-- A copy of `sum_comp`: a mean of a function of `X`, grouped by the values of `X`. -/
 theorem sum_comp (μ : FinProb Ω) (X : Ω → α) (f : α → ℝ) :
@@ -59,7 +60,7 @@ theorem sum_comp (μ : FinProb Ω) (X : Ω → α) (f : α → ℝ) :
   calc ∑ ω, μ.w ω * f (X ω)
       = ∑ ω, ∑ a ∈ univ.image X, if X ω = a then μ.w ω * f a else 0 := by
         refine Finset.sum_congr rfl (fun ω _ => ?_)
-        rw [Finset.sum_ite_eq, if_pos (Finset.mem_image_of_mem X (Finset.mem_univ ω))]
+        rw [Finset.sum_ite_eq, ite_eq_left (Finset.mem_image_of_mem X (Finset.mem_univ ω))]
     _ = ∑ a ∈ univ.image X, ∑ ω, if X ω = a then μ.w ω * f a else 0 := Finset.sum_comm
     _ = ∑ a ∈ univ.image X, law μ X a * f a := by
         refine Finset.sum_congr rfl (fun a _ => ?_)
@@ -67,16 +68,16 @@ theorem sum_comp (μ : FinProb Ω) (X : Ω → α) (f : α → ℝ) :
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl (fun ω _ => ?_)
         by_cases hx : X ω = a
-        · rw [if_pos hx, if_pos hx]
-        · rw [if_neg hx, if_neg hx, zero_mul]
+        · rw [ite_eq_left hx, ite_eq_left hx]
+        · rw [ite_eq_right hx, ite_eq_right hx, zero_mul]
 
 theorem law_le_of_imp (μ : FinProb Ω) (X : Ω → α) (Y : Ω → β) {a : α} {b : β}
     (h : ∀ ω, X ω = a → Y ω = b) : law μ X a ≤ law μ Y b := by
   unfold law
   refine Finset.sum_le_sum (fun ω _ => ?_)
   by_cases hx : X ω = a
-  · exact le_of_eq (by rw [if_pos hx, if_pos (h ω hx)])
-  · rw [if_neg hx]
+  · exact le_of_eq (by rw [ite_eq_left hx, ite_eq_left (h ω hx)])
+  · rw [ite_eq_right hx]
     exact ite_w_nonneg μ _ ω
 
 theorem law_le_one (μ : FinProb Ω) (X : Ω → α) (a : α) : law μ X a ≤ 1 := by
@@ -84,8 +85,8 @@ theorem law_le_one (μ : FinProb Ω) (X : Ω → α) (a : α) : law μ X a ≤ 1
   rw [← μ.sum_one]
   refine Finset.sum_le_sum (fun ω _ => ?_)
   by_cases hx : X ω = a
-  · exact le_of_eq (if_pos hx)
-  · rw [if_neg hx]
+  · exact le_of_eq (ite_eq_left hx)
+  · rw [ite_eq_right hx]
     exact μ.nonneg ω
 
 end InfoAux
@@ -104,12 +105,12 @@ theorem law_eq_zero (μ : FinProb Ω) (X : Ω → α) {a : α} (ha : a ∉ univ.
     law μ X a = 0 := by
   unfold law
   exact Finset.sum_eq_zero (fun ω _ =>
-    if_neg (fun h => ha (Finset.mem_image.2 ⟨ω, Finset.mem_univ ω, h⟩)))
+    ite_eq_right (fun h => ha (Finset.mem_image.2 ⟨ω, Finset.mem_univ ω, h⟩)))
 
 theorem law_pos (μ : FinProb Ω) (X : Ω → α) {ω : Ω} (h : 0 < μ.w ω) : 0 < law μ X (X ω) := by
   refine lt_of_lt_of_le h ?_
   unfold law
-  calc μ.w ω = (if X ω = X ω then μ.w ω else 0) := (if_pos (rfl : X ω = X ω)).symm
+  calc μ.w ω = (if X ω = X ω then μ.w ω else 0) := (ite_eq_left (rfl : X ω = X ω)).symm
     _ ≤ ∑ ω', if X ω' = X ω then μ.w ω' else 0 :=
       Finset.single_le_sum (fun ω' _ => InfoAux.ite_w_nonneg μ (X ω' = X ω) ω')
         (Finset.mem_univ ω)
@@ -126,14 +127,14 @@ theorem sum_law_pair (μ : FinProb Ω) (X : Ω → α) (Y : Ω → β) (a : α) 
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun ω _ => ?_)
   by_cases hx : X ω = a
-  · rw [if_pos hx, Finset.sum_eq_single (Y ω)]
-    · exact if_pos (congrArg (fun x => (x, Y ω)) hx)
+  · rw [ite_eq_left hx, Finset.sum_eq_single (Y ω)]
+    · exact ite_eq_left (congrArg (fun x => (x, Y ω)) hx)
     · intro b _ hb
-      exact if_neg (by intro h; exact hb (congrArg Prod.snd h).symm)
+      exact ite_eq_right (by intro h; exact hb (congrArg Prod.snd h).symm)
     · intro h
       exact absurd (Finset.mem_image_of_mem Y (Finset.mem_univ ω)) h
-  · rw [if_neg hx]
-    exact Finset.sum_eq_zero (fun b _ => if_neg (by intro h; exact hx (congrArg Prod.fst h)))
+  · rw [ite_eq_right hx]
+    exact Finset.sum_eq_zero (fun b _ => ite_eq_right (by intro h; exact hx (congrArg Prod.fst h)))
 
 /-- Entropy is the mean of `−log p(X)`. -/
 theorem ent_eq_pointwise (μ : FinProb Ω) (X : Ω → α) :
@@ -297,14 +298,14 @@ theorem sum_law_pair' (μ : FinProb Ω) (X : Ω → α) (Y : Ω → β) (b : β)
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl (fun ω _ => ?_)
   by_cases hy : Y ω = b
-  · rw [if_pos hy, Finset.sum_eq_single (X ω)]
-    · exact if_pos (congrArg (fun y => (X ω, y)) hy)
+  · rw [ite_eq_left hy, Finset.sum_eq_single (X ω)]
+    · exact ite_eq_left (congrArg (fun y => (X ω, y)) hy)
     · intro a _ ha
-      exact if_neg (by intro h; exact ha (congrArg Prod.fst h).symm)
+      exact ite_eq_right (by intro h; exact ha (congrArg Prod.fst h).symm)
     · intro h
       exact absurd (Finset.mem_image_of_mem X (Finset.mem_univ ω)) h
-  · rw [if_neg hy]
-    exact Finset.sum_eq_zero (fun a _ => if_neg (by intro h; exact hy (congrArg Prod.snd h)))
+  · rw [ite_eq_right hy]
+    exact Finset.sum_eq_zero (fun a _ => ite_eq_right (by intro h; exact hy (congrArg Prod.snd h)))
 
 /-- The weights `p(x,z) p(y,z) / p(z)` have total at most one on the values of `(X, Y, Z)`. -/
 theorem sum_ssa_le_one (μ : FinProb Ω) (X : Ω → α) (Y : Ω → β) (Z : Ω → γ)
@@ -397,7 +398,7 @@ theorem ent_const (μ : FinProb Ω) (c : γ) : ent μ (fun _ : Ω => c) = 0 := b
   have h : law μ (fun _ : Ω => c) c = 1 := by
     unfold law
     rw [← μ.sum_one]
-    exact Finset.sum_congr rfl (fun ω _ => if_pos rfl)
+    exact Finset.sum_congr rfl (fun ω _ => ite_eq_left rfl)
   have h2 : ∀ ω : Ω, μ.w ω * log (law μ (fun _ : Ω => c) c) = 0 := fun ω => by
     rw [h, Real.log_one, mul_zero]
   rw [ent_eq_pointwise, Finset.sum_congr rfl (fun ω _ => h2 ω), Finset.sum_const_zero, neg_zero]
