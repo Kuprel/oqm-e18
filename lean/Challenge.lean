@@ -7,83 +7,139 @@ public import Mathlib
 
 Is there a distribution `P` of three finite random variables `X`, `Y`, `Z` (Alice's, Bob's and
 Eve's symbols) with zero secret-key rate `S(X;Y‖Z) = 0` under two-way public discussion but
-positive intrinsic information `I(X;Y↓Z) > 0`? `boundInformation` states that there is.
+positive intrinsic information `I(X;Y↓Z) > 0`? `boundInformation` states that there is, and
+`IsBoundInformation tableI` that the distribution of Table I of Pauwels, Gisin and Renner is one.
 
-* **Discussions.** The parties take turns for a fixed number of rounds, every message comes from
-  one finite alphabet and is public, and each party has a private coin with arbitrary weights.
-  This covers every protocol with finitely many rounds and finite message alphabets: a party's
-  randomized strategy is a probability distribution over its finitely many deterministic
-  strategies, so its coin can be taken to be the choice of a deterministic strategy.
-* **Secret-key rate.** `secretRate P r` says that for every `ε > 0` and all large `n` a discussion
-  about `n` symbols gives keys of `⌊r n⌋` bits that disagree with probability at most `ε`, and that
-  no test tells Alice's key, with the record and Eve's symbols, from a uniform key independent of
-  them with advantage more than `ε`. This distance-based criterion is implied by strong secrecy
-  (by Pinsker's inequality), so excluding every positive rate under it excludes it under strong
-  secrecy as well; Maurer and Wolf showed that weak secrecy gives the same rates as strong secrecy.
-* **Intrinsic information.** `intrinsicInfo P` is the infimum, over Eve's channels from `Z` to
-  any finite alphabet, of the conditional mutual information `I(X;Y|Z̄)` in nats (Maurer and Wolf).
-  Christandl, Renner and Wolf showed that outputs of size `|Z|` already reach the infimum, so
-  finite alphabets lose nothing.
+* **Protocols.** Alice and Bob see `n` independent samples of `(X, Y)`. Each has private
+  randomness: a sample of an arbitrary probability space, independent of the other party's and of
+  the source. They take turns, Alice first, for any finite number of rounds; every message is a
+  symbol of one finite alphabet and is public. Each message, and at the end each party's key,
+  depends on the party's symbols, its randomness and the messages so far, measurably in the
+  randomness.
+* **Secret-key rate, three definitions.** `secretRate P r`, `weakSecretRate P r` and
+  `strongSecretRate P r` each say that `r` secret bits per sample are achievable: for every
+  `ε > 0` and all large `n` (for `weakSecretRate`, some `n`) some protocol gives keys in a set of
+  size `L` with `log₂ L ≥ n (r − ε)`, that disagree with probability at most `ε` and are secret in
+  one of three standard senses.
+  - `secretRate`: no test tells Alice's key, with the public record and Eve's symbols, from a key
+    uniform on the set and independent of them with advantage more than `ε` (distance-based,
+    composable secrecy).
+  - `strongSecretRate`: `log L − H(K_A) ≤ ε` and `I(K_A; Zⁿ, F) ≤ ε`, where `F` is the public
+    record (strong mutual-information secrecy, the definition of Pauwels, Gisin and Renner,
+    Appendix A).
+  - `weakSecretRate`: `log L − H(K_A) ≤ n ε` and `I(K_A; Zⁿ, F) ≤ n ε`, for some block length `n`
+    that may depend on `ε` (weak secrecy, as Gohari, Günlü and Kramer define it).
+  `S(X;Y‖Z) = 0` says that no positive rate is achievable; `boundInformation` states this for all
+  three definitions.
+* **Intrinsic information, two definitions.** `intrinsicInfo P` is the infimum of the conditional
+  mutual information `I(X;Y|Z̄)` over Eve's channels from `Z` to finite alphabets `Z̄`, and
+  `intrinsicInfoGen P` the infimum over channels to arbitrary measurable spaces, with the
+  conditional law of `(X, Y)` given `Z̄` taken from Radon–Nikodym densities. Both are in nats.
 
-`blockDim`, `Discussion.record` and the error and secrecy tests of `secretRate` are those of
-`lean/math/ViennaTargets.lean` (section 29) of the quantum library. The coin weights of
-`Discussion` and the definitions `condMutualInfo` and `intrinsicInfo` were added on 24 December
-2026, after a first proof of the narrower target there (uniform coins, and the condition that no
-channel makes `X` and `Y` conditionally independent in place of positive intrinsic information).
+The error and secrecy tests of `secretRate` are those of `lean/math/ViennaTargets.lean`
+(section 29) of the quantum library. The rest was added on 24 December 2026, after a first proof of
+the narrower target there (private coins with uniform weights, keys of exactly `⌊r n⌋` bits, only
+the distance-based secrecy, and the condition that no channel makes `X` and `Y` conditionally
+independent in place of positive intrinsic information).
+
 This is Theorem 1 of Pauwels, Gisin and Renner (arXiv:2607.25838). The definitions are those of
-`E18/Defs.lean`; this file adds the theorem `boundInformation_holds`. The `sorry` marks the
-statement to be proved; it is not a proof.
+`E18/Defs.lean`; this file adds the theorems `tableI_isBoundInformation` and
+`boundInformation_holds`. Each `sorry` marks a statement to be proved; it is not a proof.
 -/
 
-open Filter
+open Filter MeasureTheory
+
+universe u
 
 @[expose] public noncomputable section
 namespace E18
 
-/-- The dimension of `⌊r n⌋` qubits. -/
-def blockDim (r : ℝ) (n : ℕ) : ℕ := 2 ^ ⌊r * n⌋₊
+/-- A public discussion about `n` samples. Alice's private randomness is a sample `a` of the
+probability space `(ΩA, μA)` and Bob's a sample `b` of `(ΩB, μB)`. The parties take turns, Alice
+first, for `rounds` rounds; each message is a symbol of `Fin size` and is public, and at the end
+each names a key in `Fin L`. Messages and keys depend on the party's symbols, its randomness and
+the messages so far, newest first, and measurably on the randomness. -/
+structure Protocol (x y n L : ℕ) : Type (u + 1) where
+  ΩA : Type u
+  ΩB : Type u
+  [measA : MeasurableSpace ΩA]
+  [measB : MeasurableSpace ΩB]
+  μA : Measure ΩA
+  μB : Measure ΩB
+  [probA : IsProbabilityMeasure μA]
+  [probB : IsProbabilityMeasure μB]
+  (size rounds : ℕ)
+  sayA : (Fin n → Fin x) → ΩA → List (Fin size) → Fin size
+  sayB : (Fin n → Fin y) → ΩB → List (Fin size) → Fin size
+  keyA : (Fin n → Fin x) → ΩA → List (Fin size) → Fin L
+  keyB : (Fin n → Fin y) → ΩB → List (Fin size) → Fin L
+  sayA_meas : ∀ s h, Measurable fun a => sayA s a h
+  sayB_meas : ∀ t h, Measurable fun b => sayB t b h
+  keyA_meas : ∀ s h, Measurable fun a => keyA s a h
+  keyB_meas : ∀ t h, Measurable fun b => keyB t b h
 
-/-- A public discussion about `n` symbols each, with private coins of arbitrary weights `wA` and
-`wB`. The parties take turns, every message is public, and at the end each names a key of size
-`L`. -/
-structure Discussion (x y n L : ℕ) where
-  (coinsA coinsB size rounds : ℕ)
-  wA : Fin coinsA → ℝ
-  wB : Fin coinsB → ℝ
-  wA_nonneg : ∀ i, 0 ≤ wA i
-  wB_nonneg : ∀ j, 0 ≤ wB j
-  wA_sum : ∑ i, wA i = 1
-  wB_sum : ∑ j, wB j = 1
-  sayA : (Fin n → Fin x) → Fin coinsA → List (Fin size) → Fin size
-  sayB : (Fin n → Fin y) → Fin coinsB → List (Fin size) → Fin size
-  keyA : (Fin n → Fin x) → Fin coinsA → List (Fin size) → Fin L
-  keyB : (Fin n → Fin y) → Fin coinsB → List (Fin size) → Fin L
+attribute [instance] Protocol.measA Protocol.measB Protocol.probA Protocol.probB
 
 /-- The public record after some rounds, newest message first. -/
-def Discussion.record {x y n L : ℕ} (D : Discussion x y n L) (s : Fin n → Fin x)
-    (t : Fin n → Fin y) (i : Fin D.coinsA) (j : Fin D.coinsB) : ℕ → List (Fin D.size)
+def Protocol.record {x y n L : ℕ} (D : Protocol.{u} x y n L) (s : Fin n → Fin x)
+    (t : Fin n → Fin y) (a : D.ΩA) (b : D.ΩB) : ℕ → List (Fin D.size)
   | 0 => []
   | k + 1 =>
-    let h := D.record s t i j k
-    (if Even k then D.sayA s i h else D.sayB t j h) :: h
+    let h := D.record s t a b k
+    (if Even k then D.sayA s a h else D.sayB t b h) :: h
 
-/-- The mean of `g` over the source and the coins, where `g` sees both keys, the public record and
-Eve's symbols. -/
-def Discussion.mean {x y z n L : ℕ} (D : Discussion x y n L)
+/-- The mean of `g` over the source and the private randomness, where `g` sees both keys, the
+public record and Eve's symbols. -/
+def Protocol.mean {x y z n L : ℕ} (D : Protocol.{u} x y n L)
     (P : Fin x → Fin y → Fin z → ℝ)
     (g : Fin L → Fin L → List (Fin D.size) → (Fin n → Fin z) → ℝ) : ℝ :=
-  ∑ s, ∑ t, ∑ e, ∑ i, ∑ j, (∏ r, P (s r) (t r) (e r)) * (D.wA i * D.wB j) *
-    let h := D.record s t i j D.rounds
-    g (D.keyA s i h) (D.keyB t j h) h e
+  ∫ a, ∫ b, ∑ s, ∑ t, ∑ e, (∏ r, P (s r) (t r) (e r)) *
+    (let h := D.record s t a b D.rounds
+     g (D.keyA s a h) (D.keyB t b h) h e) ∂D.μB ∂D.μA
 
-/-- `r` secret bits per symbol: the keys agree, and no test tells Alice's key from a uniform one
-that is independent of the record and of Eve's symbols. -/
+/-- The probability that the keys differ. -/
+def Protocol.err {x y z n L : ℕ} (D : Protocol.{u} x y n L) (P : Fin x → Fin y → Fin z → ℝ) :
+    ℝ :=
+  D.mean P fun k k' _ _ => if k = k' then 0 else 1
+
+/-- The entropy `H(K_A) = E[−log p(K_A)]` of Alice's key, in nats. -/
+def Protocol.keyEnt {x y z n L : ℕ} (D : Protocol.{u} x y n L) (P : Fin x → Fin y → Fin z → ℝ) :
+    ℝ :=
+  D.mean P fun k _ _ _ => -Real.log (D.mean P fun k' _ _ _ => if k' = k then 1 else 0)
+
+/-- The information `I(K_A; Zⁿ, F) = E[log p(K_A, F, Zⁿ) / (p(K_A) p(F, Zⁿ))]` that the public
+record `F` and Eve's symbols give about Alice's key, in nats. -/
+def Protocol.keyLeak {x y z n L : ℕ} (D : Protocol.{u} x y n L)
+    (P : Fin x → Fin y → Fin z → ℝ) : ℝ :=
+  D.mean P fun k _ h e => Real.log
+    ((D.mean P fun k' _ h' e' => if k' = k ∧ h' = h ∧ e' = e then 1 else 0) /
+      ((D.mean P fun k' _ _ _ => if k' = k then 1 else 0) *
+        (D.mean P fun _ _ h' e' => if h' = h ∧ e' = e then 1 else 0)))
+
+/-- `r` secret bits per sample, distance-based: keys in a set of size `L` with `log₂ L ≥ n (r − ε)`
+that agree, and that no test tells from a key uniform on the set and independent of the record
+and of Eve's symbols. -/
 def secretRate {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (r : ℝ) : Prop :=
-  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ D : Discussion x y n (blockDim r n),
-    D.mean P (fun k k' _ _ => if k = k' then 0 else 1) ≤ ε ∧
-    ∀ g : Fin (blockDim r n) → List (Fin D.size) → (Fin n → Fin z) → Bool,
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ (L : ℕ) (D : Protocol.{u} x y n L),
+    n * (r - ε) ≤ Real.logb 2 L ∧ D.err P ≤ ε ∧
+    ∀ g : Fin L → List (Fin D.size) → (Fin n → Fin z) → Bool,
       |D.mean P (fun k _ h e => if g k h e then 1 else 0) -
-        D.mean P (fun _ _ h e => (∑ k, if g k h e then 1 else 0) / (blockDim r n : ℝ))| ≤ ε
+        D.mean P (fun _ _ h e => (∑ k, if g k h e then 1 else 0) / (L : ℝ))| ≤ ε
+
+/-- `r` secret bits per sample, strong mutual-information secrecy: keys in a set of size `L` with
+`log₂ L ≥ n (r − ε)` that agree, are nearly uniform and nearly independent of the record and of
+Eve's symbols. -/
+def strongSecretRate {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (r : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ n : ℕ in atTop, ∃ (L : ℕ) (D : Protocol.{u} x y n L),
+    n * (r - ε) ≤ Real.logb 2 L ∧ D.err P ≤ ε ∧ Real.log L - D.keyEnt P ≤ ε ∧ D.keyLeak P ≤ ε
+
+/-- `r` secret bits per sample, weak mutual-information secrecy: as `strongSecretRate`, with the
+uniformity and secrecy defects allowed to grow like `ε n`, and for each `ε` only some block length
+`n`, as in the definition of Gohari, Günlü and Kramer. -/
+def weakSecretRate {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (r : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∃ n : ℕ, 0 < n ∧ ∃ (L : ℕ) (D : Protocol.{u} x y n L),
+    n * (r - ε) ≤ Real.logb 2 L ∧ D.err P ≤ ε ∧ Real.log L - D.keyEnt P ≤ n * ε ∧
+      D.keyLeak P ≤ n * ε
 
 /-- The conditional mutual information `I(X;Y|W)`, in nats, of the joint weights `Q s t w`. -/
 def condMutualInfo {x y k : ℕ} (Q : Fin x → Fin y → Fin k → ℝ) : ℝ :=
@@ -94,21 +150,70 @@ def condMutualInfo {x y k : ℕ} (Q : Fin x → Fin y → Fin k → ℝ) : ℝ :
 def Channel (z : ℕ) : Type :=
   Σ k : ℕ, {C : Fin z → Fin k → ℝ // (∀ e w, 0 ≤ C e w) ∧ ∀ e, ∑ w, C e w = 1}
 
-/-- The intrinsic information `I(X;Y↓Z)`: the infimum, over Eve's channels `Z → Z̄`, of
-`I(X;Y|Z̄)`. -/
+/-- The intrinsic information `I(X;Y↓Z)`: the infimum, over Eve's channels `Z → Z̄` to finite
+alphabets, of `I(X;Y|Z̄)`. -/
 def intrinsicInfo {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : ℝ :=
   ⨅ C : Channel z, condMutualInfo fun s t w => ∑ e, P s t e * C.2.1 e w
 
--- Vienna 47
-/-- Bound information exists: a distribution with no positive secret-key rate but positive
-intrinsic information. Claimed by Pauwels, Gisin and Renner (arXiv:2607.25838, Theorem 1). -/
-def boundInformation : Prop :=
-  ∃ (x y z : ℕ) (P : Fin x → Fin y → Fin z → ℝ), (∀ s t e, 0 ≤ P s t e) ∧
-    ∑ s, ∑ t, ∑ e, P s t e = 1 ∧ (∀ r : ℝ, 0 < r → ¬ secretRate P r) ∧ 0 < intrinsicInfo P
+/-- A channel from `Fin z` to an arbitrary measurable space `Ω`: the law `κ e` of its output on
+input `e`. -/
+structure GenChannel (z : ℕ) : Type (u + 1) where
+  Ω : Type u
+  [meas : MeasurableSpace Ω]
+  κ : Fin z → Measure Ω
+  [prob : ∀ e, IsProbabilityMeasure (κ e)]
 
-/-- **Vienna problem 47.** Bound information exists: some distribution has positive intrinsic
-information but no positive secret-key rate. -/
-theorem boundInformation_holds : boundInformation := by
+attribute [instance] GenChannel.meas GenChannel.prob
+
+/-- The joint law of `X = s`, `Y = t` and the channel output `Z̄`, as a measure on the output. -/
+def GenChannel.slice {x y z : ℕ} (C : GenChannel.{u} z) (P : Fin x → Fin y → Fin z → ℝ)
+    (s : Fin x) (t : Fin y) : Measure C.Ω :=
+  ∑ e, (P s t e).toNNReal • C.κ e
+
+/-- The law of the channel output `Z̄`. -/
+def GenChannel.out {x y z : ℕ} (C : GenChannel.{u} z) (P : Fin x → Fin y → Fin z → ℝ) :
+    Measure C.Ω :=
+  ∑ s, ∑ t, C.slice P s t
+
+/-- The conditional mutual information `I(X;Y|Z̄)`, in nats, for a channel to an arbitrary
+measurable space: the mean, over the output `w`, of the mutual information of the conditional law
+`p(s, t | w)`, the density of the slice of `(s, t)` with respect to the law of the output. -/
+def condMutualInfoGen {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (C : GenChannel.{u} z) : ℝ :=
+  ∫ w, condMutualInfo (fun s t (_ : Fin 1) => ((C.slice P s t).rnDeriv (C.out P) w).toReal)
+    ∂C.out P
+
+/-- The intrinsic information `I(X;Y↓Z)` over channels to arbitrary measurable spaces. -/
+def intrinsicInfoGen {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : ℝ :=
+  ⨅ C : GenChannel.{u} z, condMutualInfoGen P C
+
+/-- `P` is a distribution with bound information: no positive secret-key rate, under each of the
+three definitions, but positive intrinsic information, under both definitions. -/
+def IsBoundInformation {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : Prop :=
+  (∀ s t e, 0 ≤ P s t e) ∧ ∑ s, ∑ t, ∑ e, P s t e = 1 ∧
+    (∀ r : ℝ, 0 < r → ¬ secretRate.{u} P r) ∧
+    (∀ r : ℝ, 0 < r → ¬ strongSecretRate.{u} P r) ∧
+    (∀ r : ℝ, 0 < r → ¬ weakSecretRate.{u} P r) ∧
+    0 < intrinsicInfo P ∧ 0 < intrinsicInfoGen.{u} P
+
+/-- The distribution of Table I of Pauwels, Gisin and Renner, in units of 1/36: Alice's bit `s`,
+Bob's bit `t` and Eve's symbol `e`, with `e = 2` the erasure `⊥`. -/
+def tableI (s t : Fin 2) (e : Fin 3) : ℝ :=
+  (![![![5, 0, 5], ![2, 2, 4]], ![![2, 2, 4], ![0, 5, 5]]] : Fin 2 → Fin 2 → Fin 3 → ℝ) s t e / 36
+
+-- Vienna 47
+/-- Bound information exists: some distribution has bound information. Claimed by Pauwels, Gisin
+and Renner (arXiv:2607.25838, Theorem 1), for the distribution `tableI`. -/
+def boundInformation : Prop :=
+  ∃ (x y z : ℕ) (P : Fin x → Fin y → Fin z → ℝ), IsBoundInformation.{u} P
+
+/-- **Theorem 1 of Pauwels, Gisin and Renner.** The distribution of their Table I has no positive
+secret-key rate under distance-based, strong and weak secrecy, but positive intrinsic information,
+over channels to finite alphabets and to arbitrary measurable spaces. -/
+theorem tableI_isBoundInformation : IsBoundInformation.{u} tableI := by
+  sorry
+
+/-- **Vienna problem 47.** Bound information exists. -/
+theorem boundInformation_holds : boundInformation.{u} := by
   sorry
 
 end E18

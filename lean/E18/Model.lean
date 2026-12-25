@@ -1,6 +1,6 @@
 module
 
-public import E18.Defs
+public import E18.Finite
 public import E18.Tensor
 
 /-!

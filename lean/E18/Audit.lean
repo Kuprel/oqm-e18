@@ -6,7 +6,15 @@ public import E18.Main
 @[expose] public section
 
 #print axioms E18.boundInformation_holds
+#print axioms E18.tableI_isBoundInformation
 #print axioms E18.no_key
+#print axioms E18.no_key_weak
+#print axioms E18.weak_of_strong
+#print axioms E18.weak_bound
+#print axioms E18.mean_toDisc
+#print axioms E18.secretRateFin_of
+#print axioms E18.intrinsicInfoGen_pos
+#print axioms E18.condMutualInfoGen_ge
 #print axioms E18.intrinsicInfo_pos
 #print axioms E18.condMutualInfo_ge
 #print axioms E18.IntrinsicAux.mi_four
@@ -17,4 +25,5 @@ public import E18.Main
 #print axioms E18.condIndep
 #print axioms E18.cmi_nonneg
 #print axioms E18.fano
+#print axioms E18.fano_sharp
 #print axioms E18.condEnt_ge
