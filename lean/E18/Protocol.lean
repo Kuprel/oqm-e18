@@ -6,7 +6,7 @@ public import E18.Model
 # Given the auxiliary symbols and the record, the two keys are independent
 
 Summing out the latent bits and Eve's symbols, the weight of `(s, t, Jⁿ = j, coins)` is
-`∏_r αJ (j r) (s r) · βJ (j r) (t r) / (coinsA · coinsB)` (`decouple`): a product of a function of
+`∏_r αJ (j r) (s r) · βJ (j r) (t r) · wA i · wB j` (`decouple`): a product of a function of
 Alice's data `(s, i)` and a function of Bob's data `(t, i')`. Public discussion keeps this product
 form: the record equals `h` exactly when Alice's messages in `h` are those she would send on
 `(s, i)` and Bob's are those he would send on `(t, i')` (a rectangle, by induction on the rounds).
@@ -148,7 +148,7 @@ theorem rect (D : Discussion 2 2 n L) (s t : Fin n → Fin 2) (i : Fin D.coinsA)
 
 theorem w_eq (D : Discussion 2 2 n L) (s t l : Fin n → Fin 2) (i : Fin D.coinsA)
     (j : Fin D.coinsB) (z : Fin n → Fin 3) (js : Fin n → Fin 2) :
-    (μ D).w ((s, t, l, i, j), (z, js)) = (∏ r, Qv (s r) (t r) (l r)) / (D.coinsA * D.coinsB) *
+    (μ D).w ((s, t, l, i, j), (z, js)) = (∏ r, Qv (s r) (t r) (l r)) * (D.wA i * D.wB j) *
       ∏ r, (WZ (l r) (z r) * WJ (l r) (js r)) := rfl
 
 theorem sum_src (D : Discussion 2 2 n L) (f : Src D → ℝ) :
@@ -187,7 +187,7 @@ theorem inner_eq (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)
         then (μ D).w ((s, t, l, i, j), p) else 0) =
     ((if D.record s t i j D.rounds = h then (1 : ℝ) else 0) *
       (if D.keyA s i h = a then (1 : ℝ) else 0) * (if D.keyB t j h = b then (1 : ℝ) else 0)) *
-      ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) / (D.coinsA * D.coinsB)) := by
+      ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) * (D.wA i * D.wB j)) := by
   have hpt : ∀ p : (Fin n → Fin 3) × (Fin n → Fin 2),
       (if (K D ((s, t, l, i, j), p), Kb D ((s, t, l, i, j), p),
           (Jv D ((s, t, l, i, j), p), Hr D ((s, t, l, i, j), p))) = (a, b, (js, h))
@@ -227,7 +227,7 @@ theorem law_eq (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)
       ∑ s : Fin n → Fin 2, ∑ t : Fin n → Fin 2, ∑ i : Fin D.coinsA, ∑ j : Fin D.coinsB,
         (if D.record s t i j D.rounds = h then (1 : ℝ) else 0) *
           (if D.keyA s i h = a then (1 : ℝ) else 0) * (if D.keyB t j h = b then (1 : ℝ) else 0) *
-          ((∏ r, αJ (js r) (s r)) * (∏ r, βJ (js r) (t r)) / (D.coinsA * D.coinsB)) := by
+          ((∏ r, αJ (js r) (s r)) * (∏ r, βJ (js r) (t r)) * (D.wA i * D.wB j)) := by
   calc law (μ D) (fun ω => (K D ω, Kb D ω, (Jv D ω, Hr D ω))) (a, b, (js, h))
       = ∑ ω₁ : Src D, ∑ p : (Fin n → Fin 3) × (Fin n → Fin 2),
           (if (K D (ω₁, p), Kb D (ω₁, p), (Jv D (ω₁, p), Hr D (ω₁, p))) = (a, b, (js, h))
@@ -239,7 +239,7 @@ theorem law_eq (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)
           ((if D.record s t i j D.rounds = h then (1 : ℝ) else 0) *
             (if D.keyA s i h = a then (1 : ℝ) else 0) *
             (if D.keyB t j h = b then (1 : ℝ) else 0)) *
-          ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) / (D.coinsA * D.coinsB)) := by
+          ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) * (D.wA i * D.wB j)) := by
         rw [sum_src]
         exact Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun t _ =>
           Finset.sum_congr rfl (fun l _ => Finset.sum_congr rfl (fun i _ =>
@@ -249,27 +249,27 @@ theorem law_eq (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)
           ((if D.record s t i j D.rounds = h then (1 : ℝ) else 0) *
             (if D.keyA s i h = a then (1 : ℝ) else 0) *
             (if D.keyB t j h = b then (1 : ℝ) else 0)) *
-          ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) / (D.coinsA * D.coinsB)) := by
+          ((∏ r, Qv (s r) (t r) (l r)) * (∏ r, WJ (l r) (js r)) * (D.wA i * D.wB j)) := by
         refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun t _ => ?_))
         rw [Finset.sum_comm]
         exact Finset.sum_congr rfl (fun _ _ => Finset.sum_comm)
     _ = ∑ s : Fin n → Fin 2, ∑ t : Fin n → Fin 2, ∑ i : Fin D.coinsA, ∑ j : Fin D.coinsB,
           (if D.record s t i j D.rounds = h then (1 : ℝ) else 0) *
           (if D.keyA s i h = a then (1 : ℝ) else 0) * (if D.keyB t j h = b then (1 : ℝ) else 0) *
-          ((∏ r, αJ (js r) (s r)) * (∏ r, βJ (js r) (t r)) / (D.coinsA * D.coinsB)) := by
+          ((∏ r, αJ (js r) (s r)) * (∏ r, βJ (js r) (t r)) * (D.wA i * D.wB j)) := by
         refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun t _ =>
           Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))))
-        rw [← Finset.mul_sum, ← Finset.sum_div, sum_lat]
+        rw [← Finset.mul_sum, ← Finset.sum_mul, sum_lat]
 
 /-- Alice's factor of the law of `(K, Kb, Jⁿ, H)` at `(a, b, js, h)`. -/
 def Fa (D : Discussion 2 2 n L) (js : Fin n → Fin 2) (h : List (Fin D.size)) (a : Fin L) : ℝ :=
   ∑ s : Fin n → Fin 2, ∑ i : Fin D.coinsA, indA D s i D.rounds h *
-    (if D.keyA s i h = a then (1 : ℝ) else 0) * ((∏ r, αJ (js r) (s r)) / D.coinsA)
+    (if D.keyA s i h = a then (1 : ℝ) else 0) * ((∏ r, αJ (js r) (s r)) * D.wA i)
 
 /-- Bob's factor of the law of `(K, Kb, Jⁿ, H)` at `(a, b, js, h)`. -/
 def Gb (D : Discussion 2 2 n L) (js : Fin n → Fin 2) (h : List (Fin D.size)) (b : Fin L) : ℝ :=
   ∑ t : Fin n → Fin 2, ∑ j : Fin D.coinsB, indB D t j D.rounds h *
-    (if D.keyB t j h = b then (1 : ℝ) else 0) * ((∏ r, βJ (js r) (t r)) / D.coinsB)
+    (if D.keyB t j h = b then (1 : ℝ) else 0) * ((∏ r, βJ (js r) (t r)) * D.wB j)
 
 /-- The law of `(K, Kb, Jⁿ, H)` at `(a, b, js, h)` is Alice's factor times Bob's. -/
 theorem law_factor (D : Discussion 2 2 n L) (a b : Fin L) (js : Fin n → Fin 2)

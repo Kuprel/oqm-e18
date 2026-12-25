@@ -13,7 +13,7 @@ EXTRA=${EXTRA:-}
 export LEAN_PATH=$PWD/build:${EXTRA}$(ls -d "$PKG"/*/.lake/build/lib/lean | tr '\n' ':')
 # All modules, in dependency order.
 MODS="E18.Defs E18.Info E18.Bsc E18.Fano E18.Cont E18.Source E18.Single E18.Tensor E18.Model
-  E18.Protocol E18.Bridge E18.Main Challenge Solution"
+  E18.Protocol E18.Bridge E18.Intrinsic E18.Main Challenge Solution"
 # Challenge.lean states the theorem with `sorry` on purpose, so its one warning
 # ("declaration uses `sorry`") is not an error. Every other module must have no warning.
 for M in $MODS; do

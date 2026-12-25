@@ -7,7 +7,7 @@ public import E18.Cont
 # From `Discussion.mean` to the probability space
 
 `mean_eq`: summing the weights of `μ D` over the latent bits and over `Jⁿ` gives the weights
-`∏_r Pv (s r) (t r) (e r) / (coinsA · coinsB)` of `Discussion.mean` (`Pv_eq`, `WJ_sum`). So the
+`∏_r Pv (s r) (t r) (e r) · wA i · wB j` of `Discussion.mean` (`Pv_eq`, `WJ_sum`). So the
 error condition of `secretRate` bounds the probability that the keys differ (`err_le`), and its
 secrecy condition, applied to the test "the joint weight exceeds the uniform one", bounds `tvU`
 (`tv_le`).
@@ -24,7 +24,7 @@ namespace BridgeAux
 
 /-- The weight of a point of the whole space. -/
 theorem μ_w (D : Discussion 2 2 n L) (ω : Space D) :
-    (μ D).w ω = (∏ r, Qv (ω.1.1 r) (ω.1.2.1 r) (ω.1.2.2.1 r)) / (D.coinsA * D.coinsB) *
+    (μ D).w ω = (∏ r, Qv (ω.1.1 r) (ω.1.2.1 r) (ω.1.2.2.1 r)) * (D.wA ω.1.2.2.2.1 * D.wB ω.1.2.2.2.2) *
       ∏ r, (WZ (ω.1.2.2.1 r) (ω.2.1 r) * WJ (ω.1.2.2.1 r) (ω.2.2 r)) := rfl
 
 /-- Summing out the latent bits and the auxiliary symbols gives `Pv` on each coordinate. -/
@@ -126,7 +126,7 @@ theorem mean_eq (D : Discussion 2 2 n L)
     Finset.sum_congr rfl fun j _ => ?_
   simp only [K, Kb, Hr, Zv, keyA0, keyB0, rec0, BridgeAux.μ_w]
   rw [← BridgeAux.marg s t e]
-  simp only [Finset.sum_div, Finset.sum_mul]
+  simp only [Finset.sum_mul]
   refine Finset.sum_congr rfl fun l _ => Finset.sum_congr rfl fun js _ => ?_
   ring
 

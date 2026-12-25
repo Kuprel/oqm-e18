@@ -3,13 +3,14 @@ module
 public import E18.Bridge
 public import E18.Protocol
 public import E18.Fano
+public import E18.Intrinsic
 
 /-!
 # Bound information exists (Vienna problem 47)
 
 For Pauwels, Gisin and Renner's distribution `Pv`:
 * no positive secret-key rate (`no_key`);
-* Eve cannot explain the correlations (`not_explainedByEve`).
+* positive intrinsic information (`intrinsicInfo_pos`, in `Intrinsic`).
 
 Proof of `no_key`. Suppose a discussion makes a key of `log L = ⌊r n⌋ log 2` nats with error and
 secrecy at most 1/8. Let `H` be the record, `Zⁿ` Eve's symbols and `Jⁿ` the auxiliary symbols.
@@ -55,9 +56,9 @@ theorem no_key (r : ℝ) (hr : 0 < r) : ¬ secretRate Pv r := by
   have h4 : (3 : ℝ) * log 2 ≤ ⌊r * n⌋₊ * log 2 := mul_le_mul_of_nonneg_right h3 hl2.le
   linarith
 
-/-- **Vienna problem 47.** Bound information exists: `Pv` costs secret bits to make (Eve cannot
-explain it) but yields none. -/
+/-- **Vienna problem 47.** Bound information exists: `Pv` has positive intrinsic information but
+no positive secret-key rate. -/
 theorem boundInformation_holds : boundInformation :=
-  ⟨2, 2, 3, Pv, Pv_nonneg, Pv_sum, fun r hr => no_key r hr, not_explainedByEve⟩
+  ⟨2, 2, 3, Pv, Pv_nonneg, Pv_sum, fun r hr => no_key r hr, intrinsicInfo_pos⟩
 
 end E18

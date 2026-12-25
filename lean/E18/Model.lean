@@ -7,8 +7,8 @@ public import E18.Tensor
 # The probability space of one discussion
 
 For a discussion `D` of `n` symbols, the space `Space D` holds Alice's bits, Bob's bits, the latent
-bits and both coins (`Src D`, with weights `w₀ D`: the source `Qv` on each coordinate and uniform
-coins), followed by Eve's symbols `Zⁿ` and the auxiliary symbols `Jⁿ` (`prodNoise`). Summing out
+bits and both coins (`Src D`, with weights `w₀ D`: the source `Qv` on each coordinate and the coin
+weights), followed by Eve's symbols `Zⁿ` and the auxiliary symbols `Jⁿ` (`prodNoise`). Summing out
 the latent bits and `Jⁿ` gives back the weights of `Discussion.mean` for `Pv` (see `Bridge`).
 -/
 
@@ -41,22 +41,18 @@ theorem sumQ : ∑ s : Fin n → Fin 2, ∑ t : Fin n → Fin 2, ∑ l : Fin n �
 
 end ModelAux
 
-/-- The source with its latent bits on each coordinate, and uniform coins. -/
+/-- The source with its latent bits on each coordinate, and the coins with their weights. -/
 def w₀ (D : Discussion 2 2 n L) : FinProb (Src D) where
-  w ω := (∏ r, Qv (ω.1 r) (ω.2.1 r) (ω.2.2.1 r)) / (D.coinsA * D.coinsB)
+  w ω := (∏ r, Qv (ω.1 r) (ω.2.1 r) (ω.2.2.1 r)) * (D.wA ω.2.2.2.1 * D.wB ω.2.2.2.2)
   nonneg := by
     intro ω
-    exact div_nonneg (Finset.prod_nonneg fun _ _ => Qv_nonneg _ _ _)
-      (mul_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _))
+    exact mul_nonneg (Finset.prod_nonneg fun _ _ => Qv_nonneg _ _ _)
+      (mul_nonneg (D.wA_nonneg _) (D.wB_nonneg _))
   sum_one := by
-    have hc : ((D.coinsA : ℝ) * D.coinsB) ≠ 0 :=
-      mul_ne_zero (Nat.cast_ne_zero.2 D.coins_pos.1.ne') (Nat.cast_ne_zero.2 D.coins_pos.2.ne')
     have hij : ∀ x : ℝ,
-        ∑ _i : Fin D.coinsA, ∑ _j : Fin D.coinsB, x / (D.coinsA * D.coinsB) = x := by
+        ∑ i : Fin D.coinsA, ∑ j : Fin D.coinsB, x * (D.wA i * D.wB j) = x := by
       intro x
-      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-      rw [← mul_assoc]
-      exact mul_div_cancel₀ x hc
+      simp only [← Finset.mul_sum, D.wB_sum, mul_one, D.wA_sum]
     simp only [Fintype.sum_prod_type, hij]
     exact ModelAux.sumQ
 

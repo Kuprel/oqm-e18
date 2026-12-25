@@ -1,10 +1,11 @@
 # E18 · Vienna 47: bipartite bound information exists, proved in Lean
 
-**Status: proved in Lean 4.37.1 with Mathlib v4.37.1, with Lean's module system.** The package has
-15 modules and about 2,700 lines, with no added axiom, no `native_decide` and no `sorry` outside the
-statement file [Challenge.lean](lean/Challenge.lean). [Audit.lean](lean/E18/Audit.lean)
-prints only `propext`, `Classical.choice` and `Quot.sound` for `boundInformation_holds` and for the
-eight theorems it rests on. The answer itself is not new: it is the theorem of Pauwels, Gisin and
+**Status: proved in Lean 4.37.1 with Mathlib v4.37.1, with Lean's module system.** The Lean
+statement is the whole of Theorem 1 of Pauwels, Gisin and Renner: zero secret-key rate and positive
+intrinsic information. The package has 16 modules and about 3,000 lines, with no added axiom, no
+`native_decide` and no `sorry` outside the statement file [Challenge.lean](lean/Challenge.lean).
+[Audit.lean](lean/E18/Audit.lean) prints only `propext`, `Classical.choice` and `Quot.sound` for
+`boundInformation_holds` and for the twelve theorems it rests on. The answer itself is not new: it is the theorem of Pauwels, Gisin and
 Renner (2026). What is new here is the machine-checked proof, with some steps done differently.
 
 ## The question
@@ -14,9 +15,10 @@ Vienna problem 47 (OQM E18) asks whether there is *bound information*: a joint d
 
 * **It yields no secret key.** No public discussion between Alice and Bob extracts a secret key at
   any positive rate.
-* **It costs secret key to make.** Eve cannot process her symbol to make Alice's and Bob's symbols
-  conditionally independent. Equivalently, the intrinsic information is positive, and so is the
-  information of formation.
+* **It costs secret key to make.** Its intrinsic information `I(X; Y ↓ Z)` is positive: no
+  processing of Eve's symbol removes all of the conditional mutual information between Alice's and
+  Bob's symbols. The intrinsic information bounds the information of formation from below (Renner
+  and Wolf), so making the distribution costs secret key.
 
 The quantum analogue, bound entanglement, has been known since 1998. Gisin and Wolf asked about the
 classical analogue in 2000. Pauwels, Gisin and Renner answered it in 2026, in "Bipartite Bound
@@ -24,11 +26,31 @@ Information Exists" (arXiv:2607.25838 v2).
 
 ## The result
 
-`E18.boundInformation_holds : boundInformation`. The Lean statement
-([lean/E18/Defs.lean](lean/E18/Defs.lean)) is copied without change from section 29 of
-`lean/math/ViennaTargets.lean`, a list of Lean targets for the Vienna problems in the author's
-quantum library. That list was written before the proof and is not yet published. The witness is the
-distribution of Table I of Pauwels, Gisin and Renner, in units of 1/36:
+`E18.boundInformation_holds : boundInformation` ([lean/E18/Defs.lean](lean/E18/Defs.lean)): some
+distribution has no positive secret-key rate (`secretRate`) and positive intrinsic information
+(`intrinsicInfo`).
+
+* **Discussions** (`Discussion`): the parties take turns for a fixed number of rounds, every message
+  comes from one finite alphabet and is public, and each party has a private coin with arbitrary
+  weights. Every protocol with finitely many rounds and finite message alphabets has this form,
+  because a randomized strategy is a probability distribution over the finitely many deterministic
+  ones.
+* **Secret-key rate** (`secretRate`): keys of `⌊rn⌋` bits that disagree with probability at most
+  `ε`, and that no test on Alice's key, the record and Eve's symbols tells from a uniform independent
+  key with advantage more than `ε`. Strong secrecy implies this criterion (Pinsker's inequality), and
+  weak secrecy gives the same rates as strong secrecy (Maurer and Wolf), so excluding every positive
+  rate here excludes it under the usual definitions.
+* **Intrinsic information** (`intrinsicInfo`): the infimum, over channels from Eve's symbol to
+  finite alphabets of every size, of the conditional mutual information `I(X; Y | Z̄)` in nats
+  (`condMutualInfo`). Christandl, Renner and Wolf showed that outputs of size `|Z|` already reach the
+  infimum over all channels.
+
+The statement grew out of section 29 of `lean/math/ViennaTargets.lean`, a list of Lean targets for
+the Vienna problems in the author's quantum library, written before the proof and not yet published.
+That target assumed uniform coins and stated the cost as "no channel makes `X` and `Y` conditionally
+independent". After the first proof, on 24 December 2026, the statement was widened to coins with
+arbitrary weights and to positive intrinsic information, and the proof was extended. The witness is
+the distribution of Table I of Pauwels, Gisin and Renner, in units of 1/36:
 
 | `(x, y)` | `z = 0` | `z = 1` | `z = ⊥` |
 |---|---|---|---|
@@ -43,12 +65,23 @@ A latent bit `L` explains the table. `P(L = 1 | x, y)` is `0`, `1/2`, `1/2`, `1`
 `(0,0)`, `(0,1)`, `(1,0)`, `(1,1)`. Eve's symbol is `L` sent through a binary erasure channel with
 erasure probability 1/2.
 
-**Eve cannot explain the correlations** ([Source.lean](lean/E18/Source.lean),
-`not_explainedByEve`). This part is elementary. A channel output `w` with weights `a, b, c` on
-Eve's symbols `0, 1, ⊥` makes `x` and `y` independent exactly when the 2×2 slice has zero
-determinant. That condition is `25uv = 4(u + v)²` with `u = a + c` and `v = b + c`, so `v = 4u` or
-`u = 4v`. Summing over the outputs of each kind forces the erasure symbol to carry weight at least
-`3/5 + 3/5 > 1`.
+**Positive intrinsic information** ([Intrinsic.lean](lean/E18/Intrinsic.lean),
+`intrinsicInfo_pos`). Every channel of Eve leaves at least `10⁻⁹` nats of `I(X; Y | Z̄)`. Take a
+channel output `w` with weights `a, b, c` on Eve's symbols `0, 1, ⊥`, and let `u = a + c`,
+`v = b + c`. The slice of the table at `w` is `(5u, 2(u + v); 2(u + v), 5v)/36`, with determinant
+`δ = (4u − v)(4v − u)/1296` and total `S = (u + v)/4`.
+
+1. **One entry:** `p log(p/q) ≥ (p − q) + (p − q)²/(4M)` for `0 ≤ p, q ≤ M` (`kl_term`). It follows from
+   `log(p/q) = 2 log(√p/√q) ≥ 2(1 − √q/√p)`.
+2. **One slice:** each entry differs from the product of its marginals by `±δ/S`, so summing the four
+   entries gives a mutual information of at least `δ²/S³` (`mi_four`).
+3. **One output:** if `9c > 2(u + v)`, both factors of `δ` exceed `c/2`, and then
+   `δ²/S³ ≥ (9c − 2(u + v))/10⁹` (`out_bound`). Otherwise the right side is not positive.
+4. **All outputs:** summing over `w`, `∑ (9c − 2(u + v)) = 9 − 2 · (2 + 2) = 1`.
+
+This is a quantitative form of the elementary fact that Eve cannot make `x` and `y` independent
+(`not_explainedByEve` in [Source.lean](lean/E18/Source.lean)). An output with `δ = 0` has `v = 4u` or
+`u = 4v`, hence `9c ≤ 2(u + v)`, and the outputs cannot all be of that kind.
 
 **No key.** Pauwels, Gisin and Renner add an auxiliary bit `J`: the same `L` sent through a binary
 symmetric channel with crossover 1/5. Given `J`, Alice's and Bob's bits are independent
@@ -87,18 +120,22 @@ conditional mutual information, with Gibbs' inequality and strong subadditivity.
   rectangle argument of step 3.
 * The Lean target's secrecy is distance-based, so it adds the continuity step 1, which Appendix A
   of the paper mentions.
-* The Lean target's model of discussion (`Discussion`: finite uniform private coins, alternating
-  turns, one message alphabet) is the library's. The proof works directly in that model.
+* The model of discussion (`Discussion`: private coins with arbitrary weights, alternating turns,
+  one finite message alphabet) is not the paper's formulation, but every protocol with finite
+  message alphabets fits it, and the proof works directly in it.
+* Positive intrinsic information is proved with an explicit lower bound, `10⁻⁹` nats, which is far
+  from sharp but enough.
 
 ## Files
 
 | Module | Content |
 |---|---|
-| [Defs](lean/E18/Defs.lean) | the target, verbatim |
+| [Defs](lean/E18/Defs.lean) | the statement |
 | [Info](lean/E18/Info.lean) | entropy on finite probability spaces |
 | [Fano](lean/E18/Fano.lean) | Fano's inequality |
 | [Cont](lean/E18/Cont.lean) | a nearly uniform key has nearly full conditional entropy |
 | [Source](lean/E18/Source.lean) | the distribution, the latent bit, `decouple`, `not_explainedByEve` |
+| [Intrinsic](lean/E18/Intrinsic.lean) | positive intrinsic information |
 | [Bsc](lean/E18/Bsc.lean) | convexity and the 9/25 contraction |
 | [Single](lean/E18/Single.lean) | erasure channel less noisy than the symmetric channel |
 | [Tensor](lean/E18/Tensor.lean) | the same for `n` uses |
@@ -122,7 +159,7 @@ lake comparator
 ```
 
 `lake-manifest.json` pins Mathlib at tag v4.37.1 (commit `58f6e1ab`). `lake build` builds every
-module, `Audit` included, and Audit.lean prints the axioms of the main theorem and of the eight
+module, `Audit` included, and Audit.lean prints the axioms of the main theorem and of the twelve
 theorems it rests on. `lake comparator`, configured by [lean/comparator.json](lean/comparator.json),
 checks that the theorem of [Challenge.lean](lean/Challenge.lean), which imports only Mathlib, is
 proved with the same statement and the same definitions by the package, using only the standard
@@ -134,9 +171,11 @@ v4.37.1, with warnings counted as errors (except the intended `sorry` of Challen
 replays each module in the kernel with `leanchecker`; set `LEAN` to a Lean 4.37.1 binary and `PKG`
 to a directory of built lake packages. Its default paths are those of the author's build machine.
 
-The modules were written by agents in parallel against fixed statements. Afterwards each statement
-was compared with its stub, and none had changed. The proof was first written for Lean 4.33.0 and
-then ported to Lean 4.37.1 and the module system; the port changed no statement.
+The first proof's modules were written by agents in parallel against fixed statements. Afterwards
+each statement was compared with its stub, and none had changed. That proof was first written for
+Lean 4.33.0 and then ported to Lean 4.37.1 and the module system; the port changed no statement.
+Widening the statement to arbitrary coin weights changed only the weights in Model, Protocol and
+Bridge; Intrinsic was added for the intrinsic information.
 
 The `lean/` directory follows the layout of the [Palomar](https://palomar-registry.org) registry:
 Challenge.lean, Solution.lean, comparator.json and [formalization.yaml](lean/formalization.yaml),

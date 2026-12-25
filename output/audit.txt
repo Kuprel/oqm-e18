@@ -12,12 +12,17 @@ E18.Tensor: ok
 E18.Model: ok
 E18.Protocol: ok
 E18.Bridge: ok
+E18.Intrinsic: ok
 E18.Main: ok
-Challenge.lean:79:8: warning: declaration uses `sorry`
+Challenge.lean:111:8: warning: declaration uses `sorry`
 Challenge: ok
 Solution: ok
 'E18.boundInformation_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.no_key' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.intrinsicInfo_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.condMutualInfo_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.IntrinsicAux.mi_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.IntrinsicAux.kl_term' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.not_explainedByEve' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.tensorize' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.lessNoisy' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -34,27 +39,28 @@ WARNING: Sandbox disabled, this run is not trustworthy.
 Resolving dependencies
 Building Challenge
 ⚠ [18447/18449] Replayed Challenge
-warning: Challenge.lean:79:8: declaration uses `sorry`
+warning: Challenge.lean:111:8: declaration uses `sorry`
 Build completed successfully (18449 jobs).
 Exporting [the constants of the compared theorem; list omitted]
 Building Solution
-Build completed successfully (18474 jobs).
+Build completed successfully (18476 jobs).
 Exporting [the constants of the compared theorem; list omitted]
 Running Lean paranoid kernel on solution
 Lean paranoid kernel accepts the solution
 Running lean4lean kernel on solution
-[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_1: lean4lean took 2450
-[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_2: lean4lean took 1696
-[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.piEquivOfFintype_comp_ofTensorProduct_eq: lean4lean took 1120
-checked 38429 declarations
+[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_1: lean4lean took 2558
+[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_2: lean4lean took 1760
+[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.piEquivOfFintype_comp_ofTensorProduct_eq: lean4lean took 1593
+[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.ofTensorProduct_eq: lean4lean took 1141
+checked 38453 declarations
 lean4lean kernel accepts the solution
 Running nanoda kernel on solution
 nanoda kernel accepts the solution
 Running con-leche kernel on solution
-con-leche: accepted 38432 declarations (--verified)
+con-leche: accepted 38456 declarations (--verified)
 con-leche kernel accepts the solution
 Running con-ron kernel on solution
-con-ron: accepted 38432 declarations (--verified)
+con-ron: accepted 38456 declarations (--verified)
 con-ron kernel accepts the solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution

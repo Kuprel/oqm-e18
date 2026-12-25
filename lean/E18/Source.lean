@@ -154,6 +154,12 @@ theorem no_split {k : ℕ} (C : Fin 3 → Fin k → ℝ) (hC0 : ∀ e w, 0 ≤ C
 
 end SourceAux
 
+/-- Eve can process her symbol so that `X` and `Y` become independent given the result. -/
+def explainedByEve {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : Prop :=
+  ∃ (k : ℕ) (C : Fin z → Fin k → ℝ), (∀ e w, 0 ≤ C e w) ∧ (∀ e, ∑ w, C e w = 1) ∧
+    let Q := fun s t w => ∑ e, P s t e * C e w
+    ∀ s t w, Q s t w * ∑ s', ∑ t', Q s' t' w = (∑ t', Q s t' w) * ∑ s', Q s' t w
+
 /-- Eve cannot make Alice's and Bob's bits independent by processing her symbol. -/
 theorem not_explainedByEve : ¬ explainedByEve Pv := by
   rintro ⟨k, C, hC0, hC1, hQ⟩
