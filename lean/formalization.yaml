@@ -7,8 +7,10 @@ project:
     symbols) with zero secret-key rate S(X;Y||Z) under two-way public discussion but positive
     intrinsic information I(X;Y↓Z), so that making it costs secret key. This answers the question
     of Gisin and Wolf (2000), the classical analogue of bound entanglement, catalogued as Vienna
-    problem 47 and as Open Quantum Problems entry E18. The Lean proof formalizes Theorem 1 of
-    Pauwels, Gisin and Renner (2026) for the distribution of their Table I, with protocols that may
+    problem 47 and as Open Quantum Problems entry E18. The Lean proof formalizes the claim
+    S(X;Y||Z) = 0 < I(X;Y↓Z) of Theorem 1 of Pauwels, Gisin and Renner (2026) for the distribution of
+    their Table I, without the general inequality I(X;Y↓Z) <= I_form(X;Y|Z) of Renner and Wolf that
+    the paper cites, with protocols that may
     use any private randomness, the secret-key rate under distance-based, strong and weak secrecy,
     and the intrinsic information over channels to finite alphabets and to arbitrary measurable
     spaces. For the key rate: secrecy is converted to conditional entropy (by a continuity bound for

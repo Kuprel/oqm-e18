@@ -42,7 +42,8 @@ the narrower target there (private coins with uniform weights, keys of exactly `
 the distance-based secrecy, and the condition that no channel makes `X` and `Y` conditionally
 independent in place of positive intrinsic information).
 
-This is Theorem 1 of Pauwels, Gisin and Renner (arXiv:2607.25838). The definitions are those of
+This is Theorem 1 of Pauwels, Gisin and Renner (arXiv:2607.25838), without the general inequality
+`I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf that the paper cites. The definitions are those of
 `E18/Defs.lean`; this file adds the theorems `tableI_isBoundInformation` and
 `boundInformation_holds`. Each `sorry` marks a statement to be proved; it is not a proof.
 -/
@@ -206,7 +207,8 @@ and Renner (arXiv:2607.25838, Theorem 1), for the distribution `tableI`. -/
 def boundInformation : Prop :=
   ∃ (x y z : ℕ) (P : Fin x → Fin y → Fin z → ℝ), IsBoundInformation.{u} P
 
-/-- **Theorem 1 of Pauwels, Gisin and Renner.** The distribution of their Table I has no positive
+/-- **Theorem 1 of Pauwels, Gisin and Renner**, without the general inequality
+`I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf. The distribution of their Table I has no positive
 secret-key rate under distance-based, strong and weak secrecy, but positive intrinsic information,
 over channels to finite alphabets and to arbitrary measurable spaces. -/
 theorem tableI_isBoundInformation : IsBoundInformation.{u} tableI := by

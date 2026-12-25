@@ -142,7 +142,8 @@ theorem weak_of_strong {x y z : ℕ} {P : Fin x → Fin y → Fin z → ℝ} {r 
 
 theorem tableI_eq_Pv : tableI = Pv := rfl
 
-/-- **Theorem 1 of Pauwels, Gisin and Renner.** The distribution of their Table I has no positive
+/-- **Theorem 1 of Pauwels, Gisin and Renner**, without the general inequality
+`I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf. The distribution of their Table I has no positive
 secret-key rate under distance-based, strong and weak secrecy, but positive intrinsic information,
 over channels to finite alphabets and to arbitrary measurable spaces. -/
 theorem tableI_isBoundInformation : IsBoundInformation.{u} tableI := by

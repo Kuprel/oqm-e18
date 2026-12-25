@@ -1,8 +1,11 @@
 # E18 · Vienna 47: bipartite bound information exists, proved in Lean
 
 **Status: proved in Lean 4.37.1 with Mathlib v4.37.1, with Lean's module system.** The Lean
-statement is the whole of Theorem 1 of Pauwels, Gisin and Renner: zero secret-key rate and positive
-intrinsic information, under the standard definitions. Protocols may use any private randomness;
+statement is that the distribution of Table I of Pauwels, Gisin and Renner has zero secret-key rate
+and positive intrinsic information, under the standard definitions, and hence that bound information
+exists, which is what Vienna problem 47 asks. This is their Theorem 1 apart from the general
+inequality `I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf, which the paper cites and which is not
+formalized here. Protocols may use any private randomness;
 the secret-key rate is zero under distance-based, strong and weak secrecy; and the intrinsic
 information is positive for channels to finite alphabets and to arbitrary measurable spaces. No
 theorem from the literature is assumed to connect these definitions: each is proved in Lean. The
