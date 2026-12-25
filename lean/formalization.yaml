@@ -12,9 +12,9 @@ project:
     Renner (2026) for the distribution of their Table I: secrecy is converted to conditional
     entropy by a continuity bound, Eve's erasure channel is shown to be less noisy than an
     auxiliary binary symmetric channel through its strong data-processing constant 9/25 < 1/2 and
-    a hybrid argument, public discussion keeps the keys independent given the auxiliary symbols,
-    and Fano's inequality bounds the key length. The impossibility for Eve is an elementary
-    determinant argument.
+    a hybrid argument, public discussion keeps the keys independent given the auxiliary symbols
+    and the public record, and Fano's inequality bounds the key length. The impossibility for Eve
+    is an elementary determinant argument.
   authors:
     - "Brett Kuprel"
   responsible_maintainers:
