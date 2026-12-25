@@ -1,5 +1,5 @@
-# Output of lean/build.sh on a fresh copy (Lean 4.37.1, Mathlib v4.37.1 at 58f6e1ab), 2026-12-24.
-# Every module compiled with plain lean and warnings as errors (Challenge.lean, which states the two theorems
+# Output of lean/build.sh on a fresh copy (Lean 4.37.1, Mathlib v4.37.1 at 58f6e1ab), 2026-12-25.
+# Every module compiled with plain lean and warnings as errors (Challenge.lean, which states the three theorems
 # with `sorry` on purpose, without that flag); then Audit.lean ran and leanchecker replayed each module.
 E18.Defs: ok
 E18.Finite: ok
@@ -17,13 +17,29 @@ E18.Intrinsic: ok
 E18.IntrinsicGen: ok
 E18.Reduce: ok
 E18.Weak: ok
+E18.FormFin: ok
+E18.FormReduce: ok
+E18.FormBound: ok
+E18.FormCont: ok
+E18.FormSuper: ok
+E18.FormExists: ok
+E18.Form: ok
 E18.Main: ok
-Challenge.lean:212:8: warning: declaration uses `sorry`
-Challenge.lean:216:8: warning: declaration uses `sorry`
+Challenge.lean:309:8: warning: declaration uses `sorry`
+Challenge.lean:313:8: warning: declaration uses `sorry`
+Challenge.lean:318:8: warning: declaration uses `sorry`
 Challenge: ok
 Solution: ok
 'E18.boundInformation_holds' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.tableI_isBoundInformation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.intrinsicInfo_le_formationCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.FormMainAux.bound_N' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.FormDisc.cmi_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.cmi_le_of_tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.cmi_ideal_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.formable_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.mean_toFormDisc' depends on axioms: [propext, Classical.choice, Quot.sound]
+'E18.Simulator.exists_channel' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.no_key' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.no_key_weak' depends on axioms: [propext, Classical.choice, Quot.sound]
 'E18.weak_of_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -47,39 +63,40 @@ Solution: ok
 leanchecker: ok
 
 # Output of `lake comparator --paranoid --inadvisably-no-sandbox` after `lake build` on another fresh
-# copy, 2026-12-24. The sandbox was off because bubblewrap cannot create user namespaces on the machine
+# copy, 2026-12-25. The sandbox was off because bubblewrap cannot create user namespaces on the machine
 # used; Palomar runs the same check in its sandbox.
 WARNING: Sandbox disabled, this run is not trustworthy.
 Resolving dependencies
 Building Challenge
 ⚠ [18447/18449] Replayed Challenge
-warning: Challenge.lean:212:8: declaration uses `sorry`
-warning: Challenge.lean:216:8: declaration uses `sorry`
+warning: Challenge.lean:309:8: declaration uses `sorry`
+warning: Challenge.lean:313:8: declaration uses `sorry`
+warning: Challenge.lean:318:8: declaration uses `sorry`
 Build completed successfully (18449 jobs).
 Exporting [the constants of the compared theorems; list omitted]
 Building Solution
-Build completed successfully (18484 jobs).
+Build completed successfully (18498 jobs).
 Exporting [the constants of the compared theorems; list omitted]
 Running Lean paranoid kernel on solution
 Lean paranoid kernel accepts the solution
 Running lean4lean kernel on solution
-[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_1: lean4lean took 2430
-[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_2: lean4lean took 1963
-[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.piEquivOfFintype_comp_ofTensorProduct_eq: lean4lean took 1282
-[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.ofTensorProduct_eq: lean4lean took 1129
-checked 44730 declarations
+[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_1: lean4lean took 3889
+[anonymous]:thmDecl KaehlerDifferential.mvPolynomialEquiv._proof_2: lean4lean took 2248
+[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.piEquivOfFintype_comp_ofTensorProduct_eq: lean4lean took 2183
+[anonymous]:thmDecl _private.Mathlib.RingTheory.AdicCompletion.AsTensorProduct.0.AdicCompletion.ofTensorProduct_eq: lean4lean took 1401
+[anonymous]:thmDecl AdicCompletion.ofTensorProduct_comp_ofTensorProductInvOfPiFintype: lean4lean took 1167
+checked 45063 declarations
 lean4lean kernel accepts the solution
 Running nanoda kernel on solution
 nanoda kernel accepts the solution
 Running con-leche kernel on solution
-con-leche: stats: phases: parse 3.4s (index 0.0s), check 25.5s
-con-leche: stats: check pool: 25.566s wall, 128 workers, 44733 records, busy 3012.000s (92.0%); tail 0.566s after the last start, 101 busy then, 18.592s worker-time in it (25.6%)
-con-leche: stats: slowest checks: 10.619s theorem KaehlerDifferential.D._proof_2 (#34522); 10.329s theorem retractionKerCotangentToTensorEquivSection._proof_17 (#36279); 10.094s theorem retractionKerCotangentToTensorEquivSection._proof_16 (#36278)
-con-leche: stats: peak RSS 0.83 GiB
-con-leche: accepted 44733 declarations (--verified)
+con-leche: stats: phases: parse 13.5s (index 0.1s), check 24.7s
+con-leche: stats: check pool: 24.763s wall, 128 workers, 45066 records, busy 3031.242s (95.6%); tail 0.812s after the last start, 128 busy then, 30.608s worker-time in it (29.4%)
+con-leche: stats: peak RSS 0.66 GiB
+con-leche: accepted 45066 declarations (--verified)
 con-leche kernel accepts the solution
 Running con-ron kernel on solution
-con-ron: accepted 44733 declarations (--verified)
+con-ron: accepted 45066 declarations (--verified)
 con-ron kernel accepts the solution
 Running Lean default kernel on solution
 Lean default kernel accepts the solution

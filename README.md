@@ -1,18 +1,18 @@
 # E18 · Vienna 47: bipartite bound information exists, proved in Lean
 
 **Status: proved in Lean 4.37.1 with Mathlib v4.37.1, with Lean's module system.** The Lean
-statement is that the distribution of Table I of Pauwels, Gisin and Renner has zero secret-key rate
-and positive intrinsic information, under the standard definitions, and hence that bound information
-exists, which is what Vienna problem 47 asks. This is their Theorem 1 apart from the general
-inequality `I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf, which the paper cites and which is not
-formalized here. Protocols may use any private randomness;
-the secret-key rate is zero under distance-based, strong and weak secrecy; and the intrinsic
-information is positive for channels to finite alphabets and to arbitrary measurable spaces. No
-theorem from the literature is assumed to connect these definitions: each is proved in Lean. The
-package has 20 modules and about 3,900 lines, with no added axiom, no `native_decide` and no `sorry`
-outside the statement file [Challenge.lean](lean/Challenge.lean). [Audit.lean](lean/E18/Audit.lean)
-prints only `propext`, `Classical.choice` and `Quot.sound` for the two main theorems and for the
-twenty theorems they rest on. The answer itself is not new: it is the theorem of Pauwels, Gisin and
+statement is that the distribution of Table I of Pauwels, Gisin and Renner has zero secret-key rate,
+positive intrinsic information and positive information of formation, under the standard
+definitions, and hence that bound information exists, which is what Vienna problem 47 asks. This is
+their Theorem 1, including the general inequality `I(X; Y ↓ Z) ≤ I_form(X; Y | Z)` of Renner and
+Wolf that the paper cites, which is proved here for every distribution. Protocols may use any
+private randomness; the secret-key rate is zero under distance-based, strong and weak secrecy; and
+the intrinsic information is positive for channels to finite alphabets and to arbitrary measurable
+spaces. No theorem from the literature is assumed to connect these definitions: each is proved in
+Lean. The package has 27 modules and about 6,300 lines, with no added axiom, no
+`native_decide` and no `sorry` outside the statement file [Challenge.lean](lean/Challenge.lean).
+[Audit.lean](lean/E18/Audit.lean) prints only `propext`, `Classical.choice` and `Quot.sound` for
+the three main theorems and for the twenty-seven theorems they rest on. The answer itself is not new: it is the theorem of Pauwels, Gisin and
 Renner (2026). What is new here is the machine-checked proof, with some steps done differently.
 
 ## The question
@@ -22,10 +22,12 @@ Vienna problem 47 (OQM E18) asks whether there is *bound information*: a joint d
 
 * **It yields no secret key.** No public discussion between Alice and Bob extracts a secret key at
   any positive rate.
-* **It costs secret key to make.** Its intrinsic information `I(X; Y ↓ Z)` is positive: no
-  processing of Eve's symbol removes all of the conditional mutual information between Alice's and
-  Bob's symbols. The intrinsic information bounds the information of formation from below (Renner
-  and Wolf; not formalized here), so making the distribution costs secret key.
+* **It costs secret key to make.** Its information of formation `I_form(X; Y | Z)` is positive:
+  Alice and Bob cannot make it by public discussion, in Eve's presence, without spending secret key
+  at a positive rate. Gisin and Wolf, and Renner and Wolf (Definition 3), state this through the
+  intrinsic information `I(X; Y ↓ Z)`, which bounds `I_form` from below: no processing of Eve's
+  symbol removes all of the conditional mutual information between Alice's and Bob's symbols. Both
+  are proved positive here.
 
 The quantum analogue, bound entanglement, has been known since 1998. Gisin and Wolf asked about the
 classical analogue in 2000. Pauwels, Gisin and Renner answered it in 2026, in "Bipartite Bound
@@ -33,14 +35,17 @@ Information Exists" (arXiv:2607.25838 v2).
 
 ## The result
 
-Two theorems, with the definitions of [lean/E18/Defs.lean](lean/E18/Defs.lean):
+Three theorems, with the definitions of [lean/E18/Defs.lean](lean/E18/Defs.lean):
 
 * `E18.tableI_isBoundInformation : IsBoundInformation tableI`: the distribution of Table I of
-  Pauwels, Gisin and Renner has no positive secret-key rate, under each of three definitions, and
-  positive intrinsic information, under each of two. This is their Theorem 1 (apart from the
-  general inequality `I(X; Y ↓ Z) ≤ I_form`, see below).
+  Pauwels, Gisin and Renner has no positive secret-key rate, under each of three definitions,
+  positive intrinsic information, under each of two, and positive information of formation. This
+  is their Theorem 1.
 * `E18.boundInformation_holds : boundInformation`: some distribution does, which is what Vienna
   problem 47 asks.
+* `E18.intrinsicInfo_le_formationCost : intrinsicInfo P ≤ log 2 · formationCost P` for every
+  distribution `P`: the intrinsic information (in nats) bounds the information of formation (in
+  bits) from below. This is Theorem 5 of Renner and Wolf (EUROCRYPT 2003), which the paper cites.
 
 The definitions:
 
@@ -75,6 +80,18 @@ The definitions:
   size (`condMutualInfo`); `intrinsicInfoGen` takes channels to arbitrary measurable spaces, with
   the conditional law of `(X, Y)` given `Z̄ = w` read off the Radon–Nikodym densities of the slices
   with respect to the law of `Z̄` (`condMutualInfoGen`).
+* **Information of formation** (`formationCost`, Definition 5 of Renner and Wolf): the infimum of
+  the rates `r ≥ 0` (bits per sample) at which the distribution can be formed (`formable`). For
+  every `ε > 0` and all large `N`, a protocol (`FormProtocol`) in which Alice and Bob both know a
+  uniform key of `⌊rN⌋` bits, have private randomness from arbitrary probability spaces and
+  discuss in public as above, ends with `N` symbols for each party, such that no test tells their
+  symbols and the public record from `N` samples of `(X, Y)` together with a record that Eve
+  simulates from her `N` samples of `Z` (`Simulator`, with its own randomness), with advantage more
+  than `ε`. Renner and Wolf ask for a coupling: `Xᴺ, Yᴺ, Zᴺ` distributed as `N` samples, the record
+  `C` obtained from `Zᴺ` through a channel, and `Pr[(X', Y', C) = (Xᴺ, Yᴺ, C)] ≥ 1 − ε`. A coupling
+  bounds the advantage of every test by its failure probability, so their condition implies the
+  one here, and `formationCost` is at most theirs for protocols of this form. Messages are symbols
+  of one finite alphabet and the parties take turns, as in the key-rate definitions.
 
 None of the bridges that usually connect such definitions is assumed: the reduction of general
 private randomness to finite coins, zero rate under weak secrecy (which would otherwise come from
@@ -175,6 +192,33 @@ such discussions (`Discussion`, [Finite.lean](lean/E18/Finite.lean)), applies to
 [Info.lean](lean/E18/Info.lean): finite probability spaces, laws, entropy, conditional entropy and
 conditional mutual information, with Gibbs' inequality and strong subadditivity.
 
+**Intrinsic information bounds the information of formation** ([Form.lean](lean/E18/Form.lean),
+`intrinsicInfo_le_formationCost`). This follows Renner and Wolf's proof of their Theorem 5, with
+the coupling replaced by tests. Take a protocol that forms `N` samples from a key uniform on
+`K = 2^⌊rN⌋` values, with advantage at most `ε`.
+
+1. **Finite randomness** ([FormReduce.lean](lean/E18/FormReduce.lean)): as for key agreement, each
+   party's behaviour is fixed by a finite profile, so the protocol has the means of one with finite
+   coins (`mean_toFormDisc`); Eve's simulator, cut to records of the protocol's length, is a
+   channel with finitely many outputs (`Simulator.exists_channel`).
+2. **The key is the only source of correlation** ([FormBound.lean](lean/E18/FormBound.lean),
+   `FormDisc.cmi_le`): `I(X'; Y' | C) ≤ log K` for the outputs and the record. Before any message,
+   `I((k, i); (k, j)) = H(k) ≤ log K` for the key `k` and the coins `i, j`, and no message raises
+   the conditional mutual information of the two parties' views given the record so far.
+3. **Continuity** ([FormCont.lean](lean/E18/FormCont.lean), `cmi_le_of_tests`): if no test tells
+   two laws of `(X, Y, C)` apart with advantage more than `ε`, their conditional mutual
+   informations differ by at most `ε log |X| + 2 log 2`. Here `|X| = xᴺ`.
+4. **Superadditivity** ([FormSuper.lean](lean/E18/FormSuper.lean), `cmi_ideal_ge`): for `N`
+   samples and any channel `C̄` from `Zᴺ`, `I(Xᴺ; Yᴺ | C̄) ≥ N · I(X; Y ↓ Z)`.
+5. **Assembly** ([Form.lean](lean/E18/Form.lean)): together,
+   `N · I(X; Y ↓ Z) ≤ ⌊rN⌋ log 2 + εN log x + 2 log 2`. Dividing by `N` and letting `N` grow and `ε`
+   shrink gives `I(X; Y ↓ Z) ≤ r log 2` for every achievable rate `r`. Some rate is achievable
+   ([FormExists.lean](lean/E18/FormExists.lean), `formable_card`): Alice draws both parties'
+   symbols and sends Bob's under a one-time pad, which uses `y` bits per sample and which Eve
+   simulates with a uniform message. So the bound passes to the infimum.
+
+With `intrinsicInfo_pos`, this gives `formationCost tableI > 0` (`tableI_isBoundInformation`).
+
 ### Compared with the paper
 
 * The paper compares key rates through the less-noisy relation, citing Gohari, Günlü and Kramer, and
@@ -189,6 +233,8 @@ conditional mutual information, with Gibbs' inequality and strong subadditivity.
   to finite coins in Lean.
 * Positive intrinsic information is proved with an explicit lower bound, `10⁻⁹` nats, which is far
   from sharp but enough.
+* The paper cites Renner and Wolf for `I(X; Y ↓ Z) ≤ I_form(X; Y | Z)`. Here it is proved, with
+  their coupling condition replaced by a bound on the advantage of tests (see the definitions).
 
 ## Files
 
@@ -210,8 +256,15 @@ conditional mutual information, with Gibbs' inequality and strong subadditivity.
 | [Protocol](lean/E18/Protocol.lean) | keys independent given `Jⁿ` and the record |
 | [Bridge](lean/E18/Bridge.lean) | from `Discussion.mean` to the probability space |
 | [Weak](lean/E18/Weak.lean) | sharp Fano inequality; key entropy and leakage as entropies; the weak-secrecy bound |
+| [FormFin](lean/E18/FormFin.lean) | formation protocols with finite coins; the ideal law of `N` samples and a channel |
+| [FormReduce](lean/E18/FormReduce.lean) | every formation protocol and simulator has finite means |
+| [FormBound](lean/E18/FormBound.lean) | `I(X'; Y' \| C) ≤ log K` for a formation protocol |
+| [FormCont](lean/E18/FormCont.lean) | continuity of conditional mutual information under tests |
+| [FormSuper](lean/E18/FormSuper.lean) | `I(Xᴺ; Yᴺ \| C̄) ≥ N · I(X; Y ↓ Z)` |
+| [FormExists](lean/E18/FormExists.lean) | every distribution can be formed (one-time pad) |
+| [Form](lean/E18/Form.lean) | `intrinsicInfo_le_formationCost` |
 | [Main](lean/E18/Main.lean) | `no_key`, `no_key_weak`, `weak_of_strong`, `tableI_isBoundInformation`, `boundInformation_holds` |
-| [Challenge](lean/Challenge.lean) | the definitions of Defs and the two theorems, with `sorry` |
+| [Challenge](lean/Challenge.lean) | the definitions of Defs and the three theorems, with `sorry` |
 | [Solution](lean/Solution.lean) | imports Main, which proves them |
 | [Audit](lean/E18/Audit.lean) | prints the axioms of the main theorems |
 
@@ -227,9 +280,9 @@ lake comparator
 ```
 
 `lake-manifest.json` pins Mathlib at tag v4.37.1 (commit `58f6e1ab`). `lake build` builds every
-module, `Audit` included, and Audit.lean prints the axioms of the two main theorems and of the
-twenty theorems they rest on. `lake comparator`, configured by
-[lean/comparator.json](lean/comparator.json), checks that the two theorems of
+module, `Audit` included, and Audit.lean prints the axioms of the three main theorems and of the
+twenty-seven theorems they rest on. `lake comparator`, configured by
+[lean/comparator.json](lean/comparator.json), checks that the three theorems of
 [Challenge.lean](lean/Challenge.lean), which imports only Mathlib, are proved with the same
 statements and the same definitions by the package, using only the standard axioms; `lake comparator --paranoid` also runs the other kernels shipped with Lean. The output of a
 fresh build is recorded in [output/audit.txt](output/audit.txt).
@@ -245,7 +298,9 @@ Lean 4.33.0 and then ported to Lean 4.37.1 and the module system; the port chang
 Widening the statement to arbitrary coin weights changed only the weights in Model, Protocol and
 Bridge; Intrinsic was added for the intrinsic information. The second widening moved `Discussion`
 from Defs to Finite, let keys range over a set of any size, and added Reduce, Weak and
-IntrinsicGen; of the earlier proofs only `no_key` changed, to keys of any size.
+IntrinsicGen; of the earlier proofs only `no_key` changed, to keys of any size. On 25 December 2026
+the information of formation was added to Defs, with the seven Form modules and the third theorem;
+`tableI_isBoundInformation` gained one conjunct and no earlier proof changed.
 
 The `lean/` directory follows the layout of the [Palomar](https://palomar-registry.org) registry:
 Challenge.lean, Solution.lean, comparator.json and [formalization.yaml](lean/formalization.yaml),
@@ -255,7 +310,8 @@ which records the sources, the authorship and the AI use.
 
 The distribution and the strategy of the proof are due to Pauwels, Gisin and Renner. The question is
 due to Gisin and Wolf (2000), building on Maurer's secret-key agreement by public discussion (1993)
-and on intrinsic information (Maurer and Wolf, 1999). The strong data-processing inequality goes
+and on intrinsic information (Maurer and Wolf, 1999). The information of formation and the
+inequality `I(X; Y ↓ Z) ≤ I_form(X; Y | Z)` are due to Renner and Wolf (2003). The strong data-processing inequality goes
 back to Ahlswede and Gács (1976), and less noisy channels to Körner and Marton (1977).
 
 ## License

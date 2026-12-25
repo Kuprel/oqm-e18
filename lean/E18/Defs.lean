@@ -6,9 +6,12 @@ public import Mathlib
 # The statement of Vienna problem 47 (bound information)
 
 Is there a distribution `P` of three finite random variables `X`, `Y`, `Z` (Alice's, Bob's and
-Eve's symbols) with zero secret-key rate `S(X;Y‖Z) = 0` under two-way public discussion but
-positive intrinsic information `I(X;Y↓Z) > 0`? `boundInformation` states that there is, and
-`IsBoundInformation tableI` that the distribution of Table I of Pauwels, Gisin and Renner is one.
+Eve's symbols) from which no secret key can be extracted by two-way public discussion,
+`S(X;Y‖Z) = 0`, although forming it costs secret key, `I_form(X;Y|Z) > 0`? Gisin and Wolf, and
+Renner and Wolf (Definition 3), state the cost as positive intrinsic information `I(X;Y↓Z) > 0`,
+which bounds `I_form` from below. `boundInformation` states that some distribution has all of these
+properties, and `IsBoundInformation tableI` that the distribution of Table I of Pauwels, Gisin and
+Renner does.
 
 * **Protocols.** Alice and Bob see `n` independent samples of `(X, Y)`. Each has private
   randomness: a sample of an arbitrary probability space, independent of the other party's and of
@@ -35,12 +38,24 @@ positive intrinsic information `I(X;Y↓Z) > 0`? `boundInformation` states that 
   mutual information `I(X;Y|Z̄)` over Eve's channels from `Z` to finite alphabets `Z̄`, and
   `intrinsicInfoGen P` the infimum over channels to arbitrary measurable spaces, with the
   conditional law of `(X, Y)` given `Z̄` taken from Radon–Nikodym densities. Both are in nats.
+* **Information of formation.** `formationCost P` is the infimum of the rates `r ≥ 0` at which `P`
+  can be formed (`formable P r`): for every `ε > 0` and all large `N`, Alice and Bob, both knowing
+  a uniform key of `⌊r N⌋` bits and using private randomness and public discussion as above,
+  output `N` symbols each, so that no test tells their outputs with the public record from `N`
+  samples of `(X, Y)` with a record that Eve simulates from her `N` samples of `Z`, with advantage
+  more than `ε`. This is Definition 5 of Renner and Wolf in distinguishing form: they ask for
+  random variables `Xᴺ, Yᴺ, Zᴺ` distributed as `N` samples, with the record `C` obtained from `Zᴺ`
+  through a channel, and `Pr[(X', Y', C) = (Xᴺ, Yᴺ, C)] ≥ 1 − ε`. That bounds the advantage of every
+  test by `ε`, so every protocol of their definition qualifies here, and `formationCost P` is at
+  most their information of formation. It is in bits. As the infimum of the empty set is `0` in
+  Lean, `0 < formationCost P` also says that `P` can be formed at some rate.
 
 The error and secrecy tests of `secretRate` are those of `lean/math/ViennaTargets.lean`
 (section 29) of the quantum library. The rest was added on 24 December 2026, after a first proof of
 the narrower target there (private coins with uniform weights, keys of exactly `⌊r n⌋` bits, only
 the distance-based secrecy, and the condition that no channel makes `X` and `Y` conditionally
-independent in place of positive intrinsic information).
+independent in place of positive intrinsic information). The information of formation was added on
+25 December 2026.
 -/
 
 open Filter MeasureTheory
@@ -182,14 +197,93 @@ def condMutualInfoGen {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (C :
 def intrinsicInfoGen {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : ℝ :=
   ⨅ C : GenChannel.{u} z, condMutualInfoGen P C
 
+/-- Formation of `N` samples of `(X, Y)` from a shared secret key, the protocols of Renner and Wolf
+(Definition 5). Alice and Bob both know a key `k`, uniform on `Fin K`. Alice's private randomness
+is a sample `a` of the probability space `(ΩA, μA)` and Bob's a sample `b` of `(ΩB, μB)`,
+independent of each other and of the key. The parties take turns, Alice first, for `rounds`
+rounds; each message is a symbol of `Fin size` and is public. At the end Alice outputs `N` symbols
+of `X` and Bob `N` symbols of `Y`. Messages and outputs depend on the key, the party's randomness
+and the messages so far, newest first, and measurably on the randomness. -/
+structure FormProtocol (x y N K : ℕ) : Type (u + 1) where
+  ΩA : Type u
+  ΩB : Type u
+  [measA : MeasurableSpace ΩA]
+  [measB : MeasurableSpace ΩB]
+  μA : Measure ΩA
+  μB : Measure ΩB
+  [probA : IsProbabilityMeasure μA]
+  [probB : IsProbabilityMeasure μB]
+  (size rounds : ℕ)
+  sayA : Fin K → ΩA → List (Fin size) → Fin size
+  sayB : Fin K → ΩB → List (Fin size) → Fin size
+  outA : Fin K → ΩA → List (Fin size) → Fin N → Fin x
+  outB : Fin K → ΩB → List (Fin size) → Fin N → Fin y
+  sayA_meas : ∀ k h, Measurable fun a => sayA k a h
+  sayB_meas : ∀ k h, Measurable fun b => sayB k b h
+  outA_meas : ∀ k h, Measurable fun a => outA k a h
+  outB_meas : ∀ k h, Measurable fun b => outB k b h
+
+attribute [instance] FormProtocol.measA FormProtocol.measB FormProtocol.probA FormProtocol.probB
+
+/-- The public record of a formation protocol after some rounds, newest message first. -/
+def FormProtocol.record {x y N K : ℕ} (D : FormProtocol.{u} x y N K) (k : Fin K) (a : D.ΩA)
+    (b : D.ΩB) : ℕ → List (Fin D.size)
+  | 0 => []
+  | j + 1 =>
+    let h := D.record k a b j
+    (if Even j then D.sayA k a h else D.sayB k b h) :: h
+
+/-- The mean of `g` over the key and the private randomness, where `g` sees Alice's and Bob's
+outputs and the public record. -/
+def FormProtocol.mean {x y N K : ℕ} (D : FormProtocol.{u} x y N K)
+    (g : (Fin N → Fin x) → (Fin N → Fin y) → List (Fin D.size) → ℝ) : ℝ :=
+  (∑ k, ∫ a, ∫ b, (let h := D.record k a b D.rounds
+    g (D.outA k a h) (D.outB k b h) h) ∂D.μB ∂D.μA) / K
+
+/-- Eve's simulation of a public record from her `N` symbols `e`: with private randomness `ω`, a
+sample of the probability space `(ΩE, μE)`, she outputs the record `sim e ω`. -/
+structure Simulator (z N size : ℕ) : Type (u + 1) where
+  ΩE : Type u
+  [measE : MeasurableSpace ΩE]
+  μE : Measure ΩE
+  [probE : IsProbabilityMeasure μE]
+  sim : (Fin N → Fin z) → ΩE → List (Fin size)
+  sim_meas : ∀ e h, MeasurableSet {ω | sim e ω = h}
+
+attribute [instance] Simulator.measE Simulator.probE
+
+/-- The mean of `g` over `N` samples of `(X, Y, Z)` and Eve's randomness, where `g` sees the
+samples of `X` and `Y` and the record that Eve simulates from the samples of `Z`. -/
+def Simulator.mean {x y z N size : ℕ} (E : Simulator.{u} z N size)
+    (P : Fin x → Fin y → Fin z → ℝ)
+    (g : (Fin N → Fin x) → (Fin N → Fin y) → List (Fin size) → ℝ) : ℝ :=
+  ∫ ω, ∑ s, ∑ t, ∑ e, (∏ r, P (s r) (t r) (e r)) * g s t (E.sim e ω) ∂E.μE
+
+/-- `P` can be formed from `r` secret bits per sample (Renner and Wolf, Definition 5): for every
+`ε > 0` and all large `N`, from a shared key of `⌊r N⌋` bits some protocol produces outputs that,
+together with the public record, no test tells from `N` samples of `(X, Y)` together with a record
+that Eve simulates from her `N` samples of `Z`, with advantage more than `ε`. -/
+def formable {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) (r : ℝ) : Prop :=
+  ∀ ε : ℝ, 0 < ε → ∀ᶠ N : ℕ in atTop, ∃ (D : FormProtocol.{u} x y N (2 ^ ⌊r * N⌋₊))
+    (E : Simulator.{u} z N D.size),
+    ∀ g : (Fin N → Fin x) → (Fin N → Fin y) → List (Fin D.size) → Bool,
+      |D.mean (fun s t h => if g s t h then 1 else 0) -
+        E.mean P (fun s t h => if g s t h then 1 else 0)| ≤ ε
+
+/-- The information of formation `I_form(X;Y|Z)` (Renner and Wolf, Definition 5), in bits per
+sample: the infimum of the rates `r ≥ 0` at which `P` can be formed. -/
+def formationCost {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : ℝ :=
+  sInf {r : ℝ | 0 ≤ r ∧ formable.{u} P r}
+
 /-- `P` is a distribution with bound information: no positive secret-key rate, under each of the
-three definitions, but positive intrinsic information, under both definitions. -/
+three definitions, but positive intrinsic information, under both definitions, and positive
+information of formation. -/
 def IsBoundInformation {x y z : ℕ} (P : Fin x → Fin y → Fin z → ℝ) : Prop :=
   (∀ s t e, 0 ≤ P s t e) ∧ ∑ s, ∑ t, ∑ e, P s t e = 1 ∧
     (∀ r : ℝ, 0 < r → ¬ secretRate.{u} P r) ∧
     (∀ r : ℝ, 0 < r → ¬ strongSecretRate.{u} P r) ∧
     (∀ r : ℝ, 0 < r → ¬ weakSecretRate.{u} P r) ∧
-    0 < intrinsicInfo P ∧ 0 < intrinsicInfoGen.{u} P
+    0 < intrinsicInfo P ∧ 0 < intrinsicInfoGen.{u} P ∧ 0 < formationCost.{u} P
 
 /-- The distribution of Table I of Pauwels, Gisin and Renner, in units of 1/36: Alice's bit `s`,
 Bob's bit `t` and Eve's symbol `e`, with `e = 2` the erasure `⊥`. -/

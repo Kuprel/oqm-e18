@@ -5,13 +5,13 @@ project:
   description: >-
     There is a joint distribution of three finite random variables X, Y, Z (Alice's, Bob's and Eve's
     symbols) with zero secret-key rate S(X;Y||Z) under two-way public discussion but positive
-    intrinsic information I(X;Y↓Z), so that making it costs secret key. This answers the question
-    of Gisin and Wolf (2000), the classical analogue of bound entanglement, catalogued as Vienna
-    problem 47 and as Open Quantum Problems entry E18. The Lean proof formalizes the claim
-    S(X;Y||Z) = 0 < I(X;Y↓Z) of Theorem 1 of Pauwels, Gisin and Renner (2026) for the distribution of
-    their Table I, without the general inequality I(X;Y↓Z) <= I_form(X;Y|Z) of Renner and Wolf that
-    the paper cites, with protocols that may
-    use any private randomness, the secret-key rate under distance-based, strong and weak secrecy,
+    intrinsic information I(X;Y↓Z) and positive information of formation I_form(X;Y|Z), so that
+    making it costs secret key. This answers the question of Gisin and Wolf (2000), the classical
+    analogue of bound entanglement, catalogued as Vienna problem 47 and as Open Quantum Problems
+    entry E18. The Lean proof formalizes Theorem 1 of Pauwels, Gisin and Renner (2026),
+    S(X;Y||Z) = 0 < I(X;Y↓Z) <= I_form(X;Y|Z), for the distribution of their Table I, including the
+    general inequality I(X;Y↓Z) <= I_form(X;Y|Z) of Renner and Wolf (2003) that the paper cites,
+    which is proved for every distribution; with protocols that may use any private randomness, the secret-key rate under distance-based, strong and weak secrecy,
     and the intrinsic information over channels to finite alphabets and to arbitrary measurable
     spaces. For the key rate: secrecy is converted to conditional entropy (by a continuity bound for
     distance-based secrecy, directly for mutual-information secrecy), Eve's erasure channel is
@@ -22,7 +22,10 @@ project:
     fixed by a finite profile. For the intrinsic information, a Pinsker-type bound shows that every
     channel of Eve leaves at least 10^-9 nats of conditional mutual information, by a quantitative
     form of the determinant argument of the paper, pointwise in the Radon-Nikodym densities for
-    channels to arbitrary measurable spaces.
+    channels to arbitrary measurable spaces. For the information of formation, Renner and Wolf's
+    argument is followed: the shared key bounds the conditional mutual information of the formed
+    outputs given the record, a continuity bound carries it to N samples and Eve's simulated
+    record, and superadditivity of the intrinsic information gives N I(X;Y↓Z) there.
   authors:
     - "Brett Kuprel"
   responsible_maintainers:
@@ -49,6 +52,21 @@ sources:
       A of the paper mentions; the paper's equivalences between secrecy definitions are not used,
       since each definition is proved separately. The steps of the paper's own proof that the
       formalization replaces were not checked.
+  - title: "New Bounds in Secret-Key Agreement: The Gap Between Formation and Secrecy Extraction"
+    authors:
+      - "Renato Renner"
+      - "Stefan Wolf"
+    id: "doi:10.1007/3-540-39200-9_35"
+    type: "paper"
+    location: "Advances in Cryptology, EUROCRYPT 2003, LNCS 2656, 562-577; Definition 5 and Theorem 5"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+    note: >-
+      The information of formation and the inequality I(X;Y↓Z) <= I_form(X;Y|Z), whose proof is
+      followed. Their Definition 5 asks for a coupling of the formed outputs and record with N
+      samples and a record obtained from Eve's samples through a channel, failing with probability
+      at most epsilon; formationCost asks instead that no test tell the two apart with advantage
+      more than epsilon, which the coupling implies.
   - title: "Linking Classical and Quantum Key Agreement: Is There \"Bound Information\"?"
     authors:
       - "Nicolas Gisin"
@@ -94,9 +112,11 @@ classification:
 status:
   scope: >-
     The selected theorems are E18.tableI_isBoundInformation : IsBoundInformation tableI, which
-    states Theorem 1 for the source of Table I (no positive secret-key rate and positive intrinsic
-    information), and E18.boundInformation_holds : boundInformation, the existence statement that
-    Vienna problem 47 asks for. A protocol (Protocol in Challenge.lean) gives each party private randomness from
+    states Theorem 1 for the source of Table I (no positive secret-key rate, positive intrinsic
+    information and positive information of formation), E18.boundInformation_holds :
+    boundInformation, the existence statement that Vienna problem 47 asks for, and
+    E18.intrinsicInfo_le_formationCost, the inequality intrinsicInfo P <= log 2 * formationCost P
+    (nats against bits) of Renner and Wolf for every distribution P. A protocol (Protocol in Challenge.lean) gives each party private randomness from
     an arbitrary probability space; the parties take turns for any finite number of rounds, every
     message is a symbol of one finite alphabet and is public, and messages and keys depend
     measurably on the party's randomness. Keys may range over a set of any size L with
@@ -108,9 +128,14 @@ status:
     Kramer, with only some block length n for each epsilon).
     The intrinsic information is positive both as the infimum over channels to finite alphabets
     (intrinsicInfo) and as the infimum over channels to arbitrary measurable spaces
-    (intrinsicInfoGen, with conditional laws from Radon-Nikodym densities). The reduction of
-    general randomness to finite coins, the weak-secrecy case and the general channels are proved
-    in Lean, not taken from the literature.
+    (intrinsicInfoGen, with conditional laws from Radon-Nikodym densities). The information of
+    formation (formationCost) is the infimum of the rates r >= 0 at which, for every epsilon and
+    all large N, a protocol in which both parties know a uniform key of floor(r N) bits and
+    otherwise discuss in public as above outputs N symbols each, so that no test tells their
+    outputs and record from N samples of (X, Y) with a record simulated by Eve from her N samples
+    of Z with advantage more than epsilon. The reduction of general randomness to finite coins,
+    the weak-secrecy case, the general channels and the inequality between intrinsic information
+    and information of formation are proved in Lean, not taken from the literature.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -134,11 +159,19 @@ status:
         - "Classical.choice"
         - "Quot.sound"
       comparator_config: "lean/comparator.json"
+    - declaration: "E18.intrinsicInfo_le_formationCost"
+      file: "E18/Form.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Classical.choice"
+        - "Quot.sound"
+      comparator_config: "lean/comparator.json"
   gaps: >-
-    None in the claim S(X;Y||Z) = 0 < I(X;Y↓Z) of Theorem 1, which is what Vienna problem 47 asks.
-    Theorem 1 also writes I(X;Y↓Z) <= I_form(X;Y|Z), a general inequality of Renner and Wolf that
-    the paper cites; it and the information of formation are not formalized. Message alphabets are
-    finite, as in the paper's Appendix A. No human has read the Lean code or the statement.
+    None in Theorem 1, S(X;Y||Z) = 0 < I(X;Y↓Z) <= I_form(X;Y|Z), which is what Vienna problem 47
+    asks. The information of formation is defined through tests rather than Renner and Wolf's
+    coupling (see fidelity). Message alphabets are finite, as in the paper's Appendix A. No human
+    has read the Lean code or the statement.
 
 automation:
   methods:
@@ -156,7 +189,9 @@ automation:
         arbitrary coin weights and positive intrinsic information over finite channels, then to
         arbitrary private randomness, strong and weak secrecy, channels to arbitrary measurable
         spaces, key sets of any size and the Table I distribution named in the statement; the proof
-        was extended each time.
+        was extended each time. On 25 December 2026 the information of formation and the inequality
+        of Renner and Wolf were added; agents proved four of its lemmas in parallel against fixed
+        statements.
         Brett Kuprel chose the problem and is the human author and maintainer.
   spend_usd: "not available"
   notes: >-
@@ -171,6 +206,14 @@ fidelity:
     paper's sense. The
     parties take turns, Alice first, as in the model of Gohari, Gunlu and Kramer, and all messages
     are symbols of one finite alphabet, which holds the finite alphabets of the individual rounds.
+    The information of formation follows Definition 5 of Renner and Wolf with two changes. Their
+    coupling condition, Pr[(X', Y', C) = (X^N, Y^N, C)] >= 1 - epsilon with C obtained from Z^N
+    through a channel, is replaced by a bound epsilon on the advantage of every test between the
+    law of (X', Y', C) and that of (X^N, Y^N, C~) with C~ simulated from Z^N; the coupling implies
+    the bound, so this admits at least their protocols of the same form, and positivity here is at
+    least as strong. Communication is restricted, as for key agreement, to alternating messages
+    from one finite alphabet, with private randomness from arbitrary probability spaces and
+    measurable strategies.
 
 review:
   status: "self-assessed"
@@ -184,15 +227,22 @@ alignment:
   namespace: "E18"
   statements:
     - source: >-
-        The distribution of Table I has zero secret-key rate S(X;Y||Z) and positive intrinsic
-        information I(X;Y↓Z) (Pauwels, Gisin and Renner, Theorem 1, without the general
-        inequality I(X;Y↓Z) <= I_form(X;Y|Z) of Renner and Wolf).
+        The distribution of Table I has zero secret-key rate S(X;Y||Z), positive intrinsic
+        information I(X;Y↓Z) and positive information of formation I_form(X;Y|Z) (Pauwels, Gisin
+        and Renner, Theorem 1).
       lean: "E18.tableI_isBoundInformation"
       module: "Solution"
       status: "proved"
     - source: >-
-        There is a distribution P(x, y, z) with zero secret-key rate S(X;Y||Z) and positive
-        intrinsic information I(X;Y↓Z) (Vienna problem 47).
+        There is a distribution P(x, y, z) with zero secret-key rate S(X;Y||Z), positive intrinsic
+        information I(X;Y↓Z) and positive information of formation I_form(X;Y|Z) (Vienna problem
+        47).
       lean: "E18.boundInformation_holds"
+      module: "Solution"
+      status: "proved"
+    - source: >-
+        I(X;Y↓Z) <= I_form(X;Y|Z) for every distribution (Renner and Wolf, Theorem 5), with the
+        intrinsic information in nats and the information of formation in bits.
+      lean: "E18.intrinsicInfo_le_formationCost"
       module: "Solution"
       status: "proved"

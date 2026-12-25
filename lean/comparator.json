@@ -1,6 +1,7 @@
 {
   "challenge_module": "Challenge",
   "solution_module": "Solution",
-  "theorem_names": ["E18.tableI_isBoundInformation", "E18.boundInformation_holds"],
+  "theorem_names": ["E18.tableI_isBoundInformation", "E18.boundInformation_holds",
+    "E18.intrinsicInfo_le_formationCost"],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

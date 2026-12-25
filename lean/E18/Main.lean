@@ -7,6 +7,7 @@ public import E18.Intrinsic
 public import E18.IntrinsicGen
 public import E18.Reduce
 public import E18.Weak
+public import E18.Form
 
 /-!
 # Bound information exists (Vienna problem 47)
@@ -17,7 +18,9 @@ For Pauwels, Gisin and Renner's distribution `Pv` (the statement's `tableI`):
 * none under weak mutual-information secrecy (`no_key_weak`), hence none under strong
   mutual-information secrecy (`weak_of_strong`);
 * positive intrinsic information over channels to finite alphabets (`intrinsicInfo_pos`) and to
-  arbitrary measurable spaces (`intrinsicInfoGen_pos`).
+  arbitrary measurable spaces (`intrinsicInfoGen_pos`);
+* positive information of formation, from `intrinsicInfo_le_formationCost` (`Form`): the intrinsic
+  information bounds the information of formation from below.
 
 Proof of `no_key`. Suppose a discussion makes a key in `Fin L` with error and secrecy at most
 `ε ≤ 1/8`. Let `H` be the record, `Zⁿ` Eve's symbols and `Jⁿ` the auxiliary symbols.
@@ -142,15 +145,22 @@ theorem weak_of_strong {x y z : ℕ} {P : Fin x → Fin y → Fin z → ℝ} {r 
 
 theorem tableI_eq_Pv : tableI = Pv := rfl
 
-/-- **Theorem 1 of Pauwels, Gisin and Renner**, without the general inequality
-`I(X; Y ↓ Z) ≤ I_form` of Renner and Wolf. The distribution of their Table I has no positive
+/-- **Theorem 1 of Pauwels, Gisin and Renner.** The distribution of their Table I has no positive
 secret-key rate under distance-based, strong and weak secrecy, but positive intrinsic information,
-over channels to finite alphabets and to arbitrary measurable spaces. -/
+over channels to finite alphabets and to arbitrary measurable spaces, and positive information of
+formation. -/
 theorem tableI_isBoundInformation : IsBoundInformation.{u} tableI := by
   rw [tableI_eq_Pv]
+  have hform : 0 < formationCost.{u} Pv := by
+    have h := intrinsicInfo_le_formationCost.{u} Pv Pv_nonneg Pv_sum
+    have h2 : (0 : ℝ) < Real.log 2 := Real.log_pos one_lt_two
+    by_contra hle
+    rw [not_lt] at hle
+    have := mul_nonpos_of_nonneg_of_nonpos h2.le hle
+    linarith [intrinsicInfo_pos]
   exact ⟨Pv_nonneg, Pv_sum, fun r hr h => no_key r hr (secretRateFin_of h),
     fun r hr h => no_key_weak r hr (weak_of_strong h), fun r hr => no_key_weak r hr,
-    intrinsicInfo_pos, intrinsicInfoGen_pos⟩
+    intrinsicInfo_pos, intrinsicInfoGen_pos, hform⟩
 
 /-- **Vienna problem 47.** Bound information exists. -/
 theorem boundInformation_holds : boundInformation.{u} :=
