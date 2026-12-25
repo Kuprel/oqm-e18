@@ -13,55 +13,19 @@ which bounds `I_form` from below. `boundInformation` states that some distributi
 properties, and `IsBoundInformation tableI` that the distribution of Table I of Pauwels, Gisin and
 Renner does.
 
-* **Protocols.** Alice and Bob see `n` independent samples of `(X, Y)`. Each has private
-  randomness: a sample of an arbitrary probability space, independent of the other party's and of
-  the source. They take turns, Alice first, for any finite number of rounds; every message is a
-  symbol of one finite alphabet and is public. Each message, and at the end each party's key,
-  depends on the party's symbols, its randomness and the messages so far, measurably in the
-  randomness.
-* **Secret-key rate, three definitions.** `secretRate P r`, `weakSecretRate P r` and
-  `strongSecretRate P r` each say that `r` secret bits per sample are achievable: for every
-  `ε > 0` and all large `n` (for `weakSecretRate`, some `n`) some protocol gives keys in a set of
-  size `L` with `log₂ L ≥ n (r − ε)`, that disagree with probability at most `ε` and are secret in
-  one of three standard senses.
-  - `secretRate`: no test tells Alice's key, with the public record and Eve's symbols, from a key
-    uniform on the set and independent of them with advantage more than `ε` (distance-based,
-    composable secrecy).
-  - `strongSecretRate`: `log L − H(K_A) ≤ ε` and `I(K_A; Zⁿ, F) ≤ ε`, where `F` is the public
-    record (strong mutual-information secrecy, the definition of Pauwels, Gisin and Renner,
-    Appendix A).
-  - `weakSecretRate`: `log L − H(K_A) ≤ n ε` and `I(K_A; Zⁿ, F) ≤ n ε`, for some block length `n`
-    that may depend on `ε` (weak secrecy, as Gohari, Günlü and Kramer define it).
-  `S(X;Y‖Z) = 0` says that no positive rate is achievable; `boundInformation` states this for all
-  three definitions.
-* **Intrinsic information, two definitions.** `intrinsicInfo P` is the infimum of the conditional
-  mutual information `I(X;Y|Z̄)` over Eve's channels from `Z` to finite alphabets `Z̄`, and
-  `intrinsicInfoGen P` the infimum over channels to arbitrary measurable spaces, with the
-  conditional law of `(X, Y)` given `Z̄` taken from Radon–Nikodym densities. Both are in nats.
-* **Information of formation.** `formationCost P` is the infimum of the rates `r ≥ 0` at which `P`
-  can be formed (`formable P r`): for every `ε > 0` and all large `N`, Alice and Bob, both knowing
-  a uniform key of `⌊r N⌋` bits and using private randomness and public discussion as above,
-  output `N` symbols each, so that no test tells their outputs with the public record from `N`
-  samples of `(X, Y)` with a record that Eve simulates from her `N` samples of `Z`, with advantage
-  more than `ε`. This is Definition 5 of Renner and Wolf in distinguishing form: they ask for
-  random variables `Xᴺ, Yᴺ, Zᴺ` distributed as `N` samples, with the record `C` obtained from `Zᴺ`
-  through a channel, and `Pr[(X', Y', C) = (Xᴺ, Yᴺ, C)] ≥ 1 − ε`. That bounds the advantage of every
-  test by `ε`, so every protocol of their definition qualifies here, and `formationCost P` is at
-  most their information of formation. It is in bits. As the infimum of the empty set is `0` in
-  Lean, `0 < formationCost P` also says that `P` can be formed at some rate.
+* `Protocol`: public discussion with private randomness from arbitrary probability spaces.
+* `secretRate`, `strongSecretRate`, `weakSecretRate`: achievable key rates under distance-based,
+  strong and weak secrecy; `S(X;Y‖Z) = 0` says that no positive rate is achievable.
+* `intrinsicInfo`, `intrinsicInfoGen`: `I(X;Y↓Z)` in nats, over Eve's channels to finite alphabets
+  and to arbitrary measurable spaces.
+* `formationCost`: `I_form(X;Y|Z)` in bits (Renner and Wolf, Definition 5), with their coupling
+  condition written as a bound on the advantage of every test, which the coupling implies.
 
-The error and secrecy tests of `secretRate` are those of `lean/math/ViennaTargets.lean`
-(section 29) of the quantum library. The rest was added on 24 December 2026, after a first proof of
-the narrower target there (private coins with uniform weights, keys of exactly `⌊r n⌋` bits, only
-the distance-based secrecy, and the condition that no channel makes `X` and `Y` conditionally
-independent in place of positive intrinsic information). The information of formation was added on
-25 December 2026.
-
-This is Theorem 1 of Pauwels, Gisin and Renner (arXiv:2607.25838), together with the general
-inequality `I(X; Y ↓ Z) ≤ I_form(X; Y | Z)` of Renner and Wolf that the paper cites. The definitions
-are those of `E18/Defs.lean`; this file adds the theorems `tableI_isBoundInformation`,
-`boundInformation_holds` and `intrinsicInfo_le_formationCost`. Each `sorry` marks a statement to be
-proved; it is not a proof.
+`E18/Defs.lean`, which has the same definitions, explains each of them in its module
+documentation. This file adds three theorems: `tableI_isBoundInformation` and
+`boundInformation_holds`, which are Theorem 1 of Pauwels, Gisin and Renner (arXiv:2607.25838), and
+`intrinsicInfo_le_formationCost`, the inequality `I(X; Y ↓ Z) ≤ I_form(X; Y | Z)` of Renner and
+Wolf that the paper cites. Each `sorry` marks a statement to be proved; it is not a proof.
 -/
 
 open Filter MeasureTheory
